@@ -868,18 +868,18 @@ nav button.supabase-hidden { display:none !important; }
 
 <nav>
 <button data-page="dashboard">&#128202; Dashboard</button>
-<button class="active" data-page="training">📋 Protokoll</button>
 <button data-page="woche">📅 Wochenplan</button>
-<button data-page="verlauf">📅 Verlauf</button>
-<button data-page="pat">🩺 PAT <span id="pat-nav-badge" class="pat-nav-badge" style="display:none"></span></button>
-<button data-page="rueckenkarte">🗺️ Rückenkarte</button>
+<button class="active" data-page="training">📋 Protokoll</button>
 <button data-page="auffaelligkeiten">&#129466; Auff&auml;lligkeiten</button>
-<button data-page="gesundheit">🏥 Gesundheit</button>
 <button data-page="decken">🧥 Decken &amp; Temperatur</button>
-<button data-page="futter">🌾 Futter</button>
+<button data-page="rueckenkarte">🗺️ Rückenkarte</button>
+<button data-page="pat">🩺 PAT <span id="pat-nav-badge" class="pat-nav-badge" style="display:none"></span></button>
+<button data-page="gesundheit">🏥 Gesundheit</button>
 <button data-page="futterplan">📋 Futterplan</button>
 <button data-page="budget">💶 Budget</button>
 <button data-page="kommandos">🎛️ Kommandozentrale</button>
+<button data-page="verlauf">🗂️ Archiv</button>
+<button data-page="futter">🌾 Futter</button>
 </nav>
 <div class="page" id="page-rueckenkarte">
   <div class="rk-page-heading">
@@ -1685,16 +1685,16 @@ nav button.supabase-hidden { display:none !important; }
     <div id="cover-layer-list" class="cover-layer-list"><div class="cover-empty">Keine Schicht ausgewählt – zum Beispiel für einen Check ohne Decke.</div></div>
     <div class="cover-temp-grid">
       <div>
-        <label class="field-label" for="cover-body-temp">Körpertemperatur (°C)</label>
+        <label class="field-label" for="cover-body-temp">Körpertemperatur (°C, eine der beiden Innenmessungen)</label>
         <div class="cover-temp-control"><input id="cover-body-temp" type="text" inputmode="decimal" placeholder="z. B. 37,2" aria-label="Körpertemperatur in Grad Celsius"/><button type="button" aria-label="Körpertemperatur um ein Grad senken" onclick="adjustCoverTemperature('cover-body-temp',-1)">−</button><button type="button" aria-label="Körpertemperatur um ein Grad erhöhen" onclick="adjustCoverTemperature('cover-body-temp',1)">+</button></div>
       </div>
       <div>
-        <label class="field-label" for="cover-under-temp">Temperatur unter der Decke (°C)</label>
+        <label class="field-label" for="cover-under-temp">Temperatur unter der Decke (°C, eine der beiden Innenmessungen)</label>
         <div class="cover-temp-control"><input id="cover-under-temp" type="text" inputmode="decimal" placeholder="z. B. 18,5" aria-label="Temperatur unter der Decke in Grad Celsius"/><button type="button" aria-label="Temperatur unter der Decke um ein Grad senken" onclick="adjustCoverTemperature('cover-under-temp',-1)">−</button><button type="button" aria-label="Temperatur unter der Decke um ein Grad erhöhen" onclick="adjustCoverTemperature('cover-under-temp',1)">+</button></div>
       </div>
       <div>
-        <label class="field-label" for="cover-ambient-temp">Außentemperatur (°C, optional)</label>
-        <div class="cover-temp-control"><input id="cover-ambient-temp" type="text" inputmode="decimal" placeholder="z. B. −3" aria-label="Außentemperatur in Grad Celsius"/><button type="button" aria-label="Außentemperatur um ein Grad senken" onclick="adjustCoverTemperature('cover-ambient-temp',-1)">−</button><button type="button" aria-label="Außentemperatur um ein Grad erhöhen" onclick="adjustCoverTemperature('cover-ambient-temp',1)">+</button></div>
+        <label class="field-label" for="cover-ambient-temp">Außentemperatur (°C, Pflichtfeld)</label>
+        <div class="cover-temp-control"><input id="cover-ambient-temp" type="text" inputmode="decimal" placeholder="z. B. −3" aria-label="Außentemperatur in Grad Celsius" aria-required="true" required/><button type="button" aria-label="Außentemperatur um ein Grad senken" onclick="adjustCoverTemperature('cover-ambient-temp',-1)">−</button><button type="button" aria-label="Außentemperatur um ein Grad erhöhen" onclick="adjustCoverTemperature('cover-ambient-temp',1)">+</button></div>
       </div>
     </div>
     <div class="cover-form-grid">
@@ -1702,7 +1702,7 @@ nav button.supabase-hidden { display:none !important; }
       <div><label class="field-label" for="cover-sensor-position">Position des Decken-Thermometers (optional)</label><input id="cover-sensor-position" type="text" maxlength="120" placeholder="z. B. Widerrist / Rücken"/></div>
       <div class="wide"><label class="field-label" for="cover-check-note">Notiz (optional)</label><textarea id="cover-check-note" maxlength="1500" placeholder="Zum Beispiel Messumstände oder wie lange die Decke bereits getragen wurde"></textarea></div>
     </div>
-    <p class="cover-note">Mindestens Körpertemperatur oder Temperatur unter der Decke eintragen. Die App zeigt Messwerte und Verläufe, stellt aber keine Diagnose und leitet keine automatische Deckenempfehlung ab.</p>
+    <p id="cover-temp-requirements" class="cover-note">Pflicht: Außentemperatur und mindestens ein Innenwert – Körpertemperatur oder Temperatur unter der Decke. Der jeweils andere Innenwert bleibt optional. Die App zeigt Messwerte und Verläufe, stellt aber keine Diagnose und leitet keine automatische Deckenempfehlung ab.</p>
     <button id="cover-check-save" class="btn btn-accent" type="button" onclick="saveCoverCheck()">💾 Temperaturcheck speichern</button>
   </div>
 
@@ -1990,7 +1990,7 @@ nav button.supabase-hidden { display:none !important; }
 // Nach dem Einrichten des Scripts hier die URL eintragen:
 // ═══════════════════════════════════════════════════════
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz2OLm85kyZOYRsiSpHAZJP8OkpjhUFxx-HE44jjJYtupFo13cibhdbgB5qKg-M-l8LEg/exec';
-const APP_BUILD = 'ludwig-profile-reminders-v6';
+const APP_BUILD = 'ludwig-profile-reminders-v7';
 const SHEET_ID   = '1cd4FTxAs161478ACAbbx9Bc6Vhy3v-A2e96b_kzPtZE';
 window.__LUDWIG_SUPABASE_ENABLED__ = true;
 
@@ -7306,7 +7306,8 @@ async function saveCoverCheck() {
   const underTemp = coverParseTemperature_(document.getElementById('cover-under-temp')?.value);
   const ambientTemp = coverParseTemperature_(document.getElementById('cover-ambient-temp')?.value);
   if (Number.isNaN(bodyTemp) || Number.isNaN(underTemp) || Number.isNaN(ambientTemp)) { coverStatus_('Bitte Temperaturen als Zahl eingeben; Komma und Minuszeichen sind möglich.','error'); return; }
-  if (bodyTemp === null && underTemp === null) { coverStatus_('Bitte mindestens Körpertemperatur oder Temperatur unter der Decke eintragen.','error'); return; }
+  if (ambientTemp === null) { coverStatus_('Bitte die Außentemperatur eintragen.','error'); document.getElementById('cover-ambient-temp')?.focus(); return; }
+  if (bodyTemp === null && underTemp === null) { coverStatus_('Bitte zusätzlich mindestens einen Innenwert eintragen: Körpertemperatur oder Temperatur unter der Decke.','error'); document.getElementById('cover-body-temp')?.focus(); return; }
   const timeValue = document.getElementById('cover-check-time')?.value;
   const measuredAt = timeValue ? new Date(timeValue) : new Date();
   if (Number.isNaN(measuredAt.getTime())) { coverStatus_('Bitte eine gültige Messzeit auswählen.','error'); return; }
