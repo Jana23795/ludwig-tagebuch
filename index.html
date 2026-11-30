@@ -1435,6 +1435,17 @@ nav button.supabase-hidden { display:none !important; }
 <label onclick="ynSelect('t-eingedeckt','no')"><input name="eingedeckt" type="radio" value="Nein"/> ❌ Nein</label>
 </div>
 <div id="t-eingedeckt-details" style="display:none;margin-top:10px">
+<div class="cover-protocol-picker">
+  <label class="field-label" for="t-protocol-cover-select">Gespeicherte Decken / Liner auswählen (optional)</label>
+  <p class="cover-subhint">Mehrere Inventar-Lagen hinzufügen und von innen nach außen sortieren. Die manuelle Eingabe darunter bleibt zusätzlich erhalten.</p>
+  <div class="cover-layer-controls">
+    <select id="t-protocol-cover-select"><option value="">Gespeicherte Decke oder Liner auswählen</option></select>
+    <button class="btn-toggle" type="button" onclick="addProtocolCoverLayer()">＋ Schicht hinzufügen</button>
+  </div>
+  <div id="t-protocol-cover-layers" class="cover-layer-list"><div class="cover-empty">Noch keine Inventar-Schicht ausgewählt. Die manuelle Eingabe darunter bleibt verfügbar.</div></div>
+  <div id="protocol-cover-status" class="cover-status" role="status" aria-live="polite">Gespeicherte Decken werden beim Öffnen des Protokolls geladen.</div>
+</div>
+<label class="field-label">Manuelle Eingabe (optional)</label>
 <label class="field-label">Deckentyp</label>
 <div class="check-group" id="t-deckentyp">
 <label><input type="checkbox" value="Fliegendecke"/><span>🪰 Fliegendecke</span></label>
@@ -1990,7 +2001,7 @@ nav button.supabase-hidden { display:none !important; }
 // Nach dem Einrichten des Scripts hier die URL eintragen:
 // ═══════════════════════════════════════════════════════
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz2OLm85kyZOYRsiSpHAZJP8OkpjhUFxx-HE44jjJYtupFo13cibhdbgB5qKg-M-l8LEg/exec';
-const APP_BUILD = 'ludwig-profile-reminders-v7';
+const APP_BUILD = 'ludwig-profile-reminders-v8';
 const SHEET_ID   = '1cd4FTxAs161478ACAbbx9Bc6Vhy3v-A2e96b_kzPtZE';
 window.__LUDWIG_SUPABASE_ENABLED__ = true;
 
@@ -2197,7 +2208,7 @@ function setHorse(key) {
   if (!active) return;
   if (active.id === 'page-dashboard') dashboardRender();
   if (active.id === 'page-budget') renderBudget();
-  if (active.id === 'page-training') loadLatestProtocolBanner(key);
+  if (active.id === 'page-training') { loadLatestProtocolBanner(key); if (typeof loadProtocolCoverItems === 'function') loadProtocolCoverItems(); }
   if (active.id === 'page-verlauf') renderVerlauf();
   if (active.id === 'page-pat') renderPAT();
   if (active.id === 'page-gesundheit') renderGesundheit();
@@ -2344,7 +2355,7 @@ function showPage(name, btn) {
   if (pageEl) { pageEl.classList.add('active'); pageEl.style.display = 'block'; }
   if (btn) btn.classList.add('active');
   try { localStorage.setItem('ludwig_lastPage', name); } catch (e) {}
-  if (name === 'training') loadLatestProtocolBanner(currentHorse);
+  if (name === 'training') { loadLatestProtocolBanner(currentHorse); if (typeof loadProtocolCoverItems === 'function') loadProtocolCoverItems(); }
   if (name === 'verlauf') renderVerlauf();
   if (name === 'pat') renderPAT();
   if (name === 'gesundheit') renderGesundheit();
@@ -3082,6 +3093,7 @@ function clearForm() {
   ['t-wer','t-temp','t-dauer','t-zaeum-sonstige','t-sattel-sonstige','t-geschirr-sonstige','t-schutz-kommentar','t-futter-abweich','t-verletzung-welche','t-decke-gramm','t-decke-kommentar','t-kommentar'].forEach(id => {
     const el = $(id); if (el) el.value = '';
   });
+  if (typeof resetProtocolCoverLayers_ === 'function') resetProtocolCoverLayers_();
 }
 
 // ═══════════════════════════════════════════════════════
@@ -3153,7 +3165,8 @@ async function saveTraining() {
     getChecked('t-abgeduscht'),          // Abgeduscht / Gewaschen
     getRadio('geschwitzt'),                // Geschwitzt? (column 40)
     ...getBridleSubfieldValues(),           // Bit selections (columns 41-44)
-    $('t-geschwitzt-intensitaet').value      // Geschwitzt-Stärke (column 45)
+    $('t-geschwitzt-intensitaet').value,     // Geschwitzt-Stärke (column 45)
+    getProtocolCoverSnapshot_()              // Inventar-Deckenlagen als Momentaufnahme (column 46)
   ];
 
   if (archiveEntryEditState_) {
@@ -3228,7 +3241,7 @@ async function renderVerlauf() {
       schutz: r[31], schutz_kommentar: r[32], eingedeckt: r[33],
       deckentyp: r[34], decke_gramm: r[35], decke_kommentar: r[36],
       rueckenempfindlichkeit: r[37], rueckenbeweglichkeit: r[38], abgeduscht: r[39], geschwitzt: r[40] || '',
-      trense_gebiss: r[41] || '', kandare_art: r[42] || '', kandarengebiss: r[43] || '', unterleggebiss: r[44] || '', geschwitzt_stufe: r[45] || '',
+      trense_gebiss: r[41] || '', kandare_art: r[42] || '', kandarengebiss: r[43] || '', unterleggebiss: r[44] || '', geschwitzt_stufe: r[45] || '', decke_lagen: r[46] || '',
     };
     });
 
@@ -3421,6 +3434,7 @@ function populateTrainingFormFromProtocolRow_(row) {
     inhaliert:16, verletzung:17, aufgegessen:30, eingedeckt:33, geschwitzt:40
   };
   Object.entries(radioFields).forEach(([name,index]) => setTrainingRadio_(name,row[index]));
+  if (typeof setProtocolCoverSnapshotFromRow_ === 'function') setProtocolCoverSnapshotFromRow_(row[46]);
   [['t-verletzung','verletzung'],['t-eingedeckt','eingedeckt'],['t-geschwitzt','geschwitzt']].forEach(([groupId,name]) => {
     const selected = document.querySelector(`#${groupId} input[name="${name}"]:checked`);
     if (selected) ynSelect(groupId, selected.value === 'Ja' ? 'yes' : 'no');
@@ -3608,7 +3622,8 @@ function renderVerlaufList() {
         ${detailRow('Geschirr / Kutsche', (e.geschirr || '') + (e.geschirr_s ? ' / ' + e.geschirr_s : ''))}
         ${detailRow('Schutz & Decken', (e.schutz || '') + (e.schutz_kommentar ? ' / ' + e.schutz_kommentar : ''))}
         ${detailRow('Eingedeckt', e.eingedeckt || '')}
-        ${e.eingedeckt === 'Ja' ? detailRow('Deckentyp / Gramm', (e.deckentyp || '') + (e.decke_gramm ? ' / ' + e.decke_gramm + ' g' : '') + (e.decke_kommentar ? ' / ' + e.decke_kommentar : '')) : ''}
+        ${e.eingedeckt === 'Ja' ? detailRow('Deckentyp / Gramm (manuell)', (e.deckentyp || '') + (e.decke_gramm ? ' / ' + e.decke_gramm + ' g' : '') + (e.decke_kommentar ? ' / ' + e.decke_kommentar : '')) : ''}
+        ${e.eingedeckt === 'Ja' && e.decke_lagen ? detailRow('Inventar-Lagen (innen → außen)', protocolCoverSummary_(e.decke_lagen)) : ''}
         ${detailRow('Futter gemäß Plan', e.futter_plan + (e.futter_abw ? ' – Abw.: ' + e.futter_abw : ''))}
         ${detailRow('Aufgegessen', e.aufgegessen || '')}
         ${e.inhaliert ? detailRow('Inhaliert', e.inhaliert) : ''}
@@ -6637,7 +6652,7 @@ async function appendRowToSupabase(tab, row) {
   if (!client || !horseId || !info.module) throw new Error('Supabase-Ziel für diesen Bereich nicht gefunden.');
   const headers = (window.__LUDWIG_HEADERS_BY_TAB[tab] || []).slice();
   if (info.module === 'protokoll' && Array.isArray(row)) {
-    const protocolHeaders = {40:'Geschwitzt?',41:'Gebiss zur Trense',42:'Kandarenart',43:'Kandarengebiss',44:'Unterleggebiss',45:'Geschwitzt Stärke'};
+    const protocolHeaders = {40:'Geschwitzt?',41:'Gebiss zur Trense',42:'Kandarenart',43:'Kandarengebiss',44:'Unterleggebiss',45:'Geschwitzt Stärke',46:'Deckenlagen (JSON)'};
     while (headers.length < row.length) headers.push(protocolHeaders[headers.length] || '');
     window.__LUDWIG_HEADERS_BY_TAB[tab] = headers;
   }
@@ -6672,7 +6687,7 @@ const PROTOCOL_HEADER_DEFAULTS_ = [
   'Therapie','Therapie Notizen','Energie','Losgelassenheit','Durchl\u00e4ssigkeit','Verlauf','Verfassung','Kooperation','Geschirr/Kutsche',
   'Geschirr/Kutsche Sonstige','Aufgegessen','Schutz & Decken','Schutz Kommentar','Eingedeckt','Deckentyp','Decke Gramm','Decke Kommentar',
   'R\u00fcckenempfindlichkeit','R\u00fcckenbeweglichkeit','Abgeduscht?','Geschwitzt?','Gebiss zur Trense','Kandarenart','Kandarengebiss',
-  'Unterleggebiss','Geschwitzt St\u00e4rke'
+  'Unterleggebiss','Geschwitzt St\u00e4rke','Deckenlagen (JSON)'
 ];
 function protocolHeadersForUpdate_(headers) {
   const result = Array.isArray(headers) ? headers.slice() : [];
@@ -7447,6 +7462,145 @@ function openCoverTemperatureFromTraining() {
   showPage('decken',button);
   document.getElementById('page-decken')?.scrollIntoView({behavior:'smooth',block:'start'});
   setTimeout(()=>document.getElementById('cover-body-temp')?.focus({preventScroll:true}),80);
+}
+
+// ── Protokoll: Decken aus dem Pferde-Inventar ───────────────
+const protocolCoverState_ = window.__LUDWIG_PROTOCOL_COVER_STATE__ || {
+  horseKey: '', items: [], layers: [], loadToken: 0
+};
+window.__LUDWIG_PROTOCOL_COVER_STATE__ = protocolCoverState_;
+
+function renderProtocolCoverOptions_() {
+  const select = document.getElementById('t-protocol-cover-select');
+  if (!select) return;
+  const previous = select.value;
+  select.replaceChildren();
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = protocolCoverState_.items.length
+    ? 'Decke oder Liner aus dem Inventar auswählen'
+    : 'Keine aktiven Inventareinträge – manuelle Eingabe bleibt möglich';
+  select.appendChild(placeholder);
+  for (const item of protocolCoverState_.items) {
+    const option = document.createElement('option');
+    option.value = item.id;
+    option.textContent = `${item.name} · ${coverKindLabel_(item.item_kind)}`;
+    select.appendChild(option);
+  }
+  if (protocolCoverState_.items.some(item => item.id === previous)) select.value = previous;
+  renderProtocolCoverLayers_();
+}
+function renderProtocolCoverLayers_() {
+  const list = document.getElementById('t-protocol-cover-layers');
+  if (!list) return;
+  list.replaceChildren();
+  if (!protocolCoverState_.layers.length) {
+    const empty = document.createElement('div');
+    empty.className = 'cover-empty';
+    empty.textContent = 'Noch keine Inventar-Schicht ausgewählt. Die manuelle Eingabe darunter bleibt verfügbar.';
+    list.appendChild(empty);
+    return;
+  }
+  protocolCoverState_.layers.forEach((layer, index) => {
+    const snapshot = layer.snapshot || {};
+    const row = document.createElement('div'); row.className = 'cover-layer-row';
+    const text = document.createElement('div'); text.className = 'layer-name';
+    text.textContent = `${index + 1}. ${snapshot.name || 'Decke / Liner'} (${coverKindLabel_(snapshot.item_kind)} · ${coverCoverageLabel_(snapshot)} · ${coverFillLabel_(snapshot)})`;
+    const up = coverCreateButton_('↑', 'protocol-layer-up', layer.id);
+    up.disabled = index === 0; up.setAttribute('aria-label', `${snapshot.name || 'Schicht'} eine Lage nach innen verschieben`);
+    const down = coverCreateButton_('↓', 'protocol-layer-down', layer.id);
+    down.disabled = index === protocolCoverState_.layers.length - 1; down.setAttribute('aria-label', `${snapshot.name || 'Schicht'} eine Lage nach außen verschieben`);
+    const remove = coverCreateButton_('Entfernen', 'protocol-layer-remove', layer.id);
+    remove.setAttribute('aria-label', `${snapshot.name || 'Schicht'} aus dem Protokoll entfernen`);
+    row.append(text, up, down, remove); list.appendChild(row);
+  });
+  list.querySelectorAll('button[data-action]').forEach(button => button.addEventListener('click', () => {
+    const index = protocolCoverState_.layers.findIndex(layer => layer.id === button.dataset.id);
+    if (index < 0) return;
+    if (button.dataset.action === 'protocol-layer-up' && index > 0) {
+      [protocolCoverState_.layers[index - 1], protocolCoverState_.layers[index]] = [protocolCoverState_.layers[index], protocolCoverState_.layers[index - 1]];
+    } else if (button.dataset.action === 'protocol-layer-down' && index < protocolCoverState_.layers.length - 1) {
+      [protocolCoverState_.layers[index + 1], protocolCoverState_.layers[index]] = [protocolCoverState_.layers[index], protocolCoverState_.layers[index + 1]];
+    } else if (button.dataset.action === 'protocol-layer-remove') {
+      protocolCoverState_.layers.splice(index, 1);
+    }
+    renderProtocolCoverLayers_();
+  }));
+}
+function resetProtocolCoverLayers_() {
+  protocolCoverState_.layers = [];
+  const select = document.getElementById('t-protocol-cover-select');
+  if (select) select.value = '';
+  renderProtocolCoverLayers_();
+}
+async function loadProtocolCoverItems() {
+  const status = document.getElementById('protocol-cover-status');
+  const horseAtStart = currentHorse;
+  if (protocolCoverState_.horseKey !== horseAtStart) {
+    protocolCoverState_.horseKey = horseAtStart;
+    protocolCoverState_.items = [];
+    protocolCoverState_.layers = [];
+  }
+  const token = ++protocolCoverState_.loadToken;
+  const client = window.__LUDWIG_SUPABASE_CLIENT__;
+  const horseId = window.__LUDWIG_HORSE_ID_BY_KEY?.get(horseAtStart);
+  if (!client || !horseId || !window.__LUDWIG_HORSE_IDS?.includes(horseId)) {
+    protocolCoverState_.items = [];
+    renderProtocolCoverOptions_();
+    if (status) { status.textContent = 'Zum Laden der gespeicherten Decken bitte anmelden. Manuelle Eingabe bleibt möglich.'; status.classList.remove('error','ok'); }
+    return;
+  }
+  if (status) { status.textContent = 'Lade gespeicherte Decken und Liner …'; status.classList.remove('error','ok'); }
+  try {
+    const { data, error } = await client.from('horse_cover_items').select('*').eq('horse_id', horseId).eq('is_active', true).order('name', { ascending:true }).range(0, 499);
+    if (error) throw error;
+    if (horseAtStart !== currentHorse || token !== protocolCoverState_.loadToken) return;
+    protocolCoverState_.items = data || [];
+    renderProtocolCoverOptions_();
+    if (status) { status.textContent = protocolCoverState_.items.length ? 'Gespeicherte Einträge auswählen; mehrere Lagen sind möglich. Manuelle Eingabe bleibt optional.' : 'Noch keine aktiven Inventareinträge. Die manuelle Eingabe darunter bleibt verfügbar.'; status.classList.remove('error'); status.classList.add('ok'); }
+  } catch (error) {
+    if (horseAtStart !== currentHorse || token !== protocolCoverState_.loadToken) return;
+    protocolCoverState_.items = [];
+    renderProtocolCoverOptions_();
+    if (status) { status.textContent = 'Inventar gerade nicht verfügbar; du kannst Deckentyp und Grammzahl weiterhin manuell eintragen.'; status.classList.remove('ok'); status.classList.add('error'); }
+  }
+}
+function addProtocolCoverLayer() {
+  const id = document.getElementById('t-protocol-cover-select')?.value;
+  const item = protocolCoverState_.items.find(candidate => candidate.id === id);
+  if (!item) { showToast('Bitte eine gespeicherte Decke oder einen Liner auswählen.'); return; }
+  if (protocolCoverState_.layers.some(layer => layer.id === id)) { showToast('Diese Schicht ist bereits ausgewählt.'); return; }
+  protocolCoverState_.layers.push({ id:item.id, snapshot:coverSnapshotFromItem_(item) });
+  renderProtocolCoverLayers_();
+}
+function getProtocolCoverSnapshot_() {
+  if (getRadio('eingedeckt') !== 'Ja' || !protocolCoverState_.layers.length) return '';
+  return JSON.stringify(protocolCoverState_.layers.map(layer => layer.snapshot));
+}
+function setProtocolCoverSnapshotFromRow_(value) {
+  let parsed = [];
+  try {
+    if (Array.isArray(value)) parsed = value;
+    else if (String(value || '').trim()) parsed = JSON.parse(String(value));
+  } catch (error) { parsed = []; }
+  if (!Array.isArray(parsed)) parsed = [];
+  protocolCoverState_.layers = parsed.filter(item => item && typeof item === 'object').map((item, index) => {
+    const snapshot = { ...item };
+    const id = String(snapshot.id || `archived-layer-${index}-${snapshot.name || 'cover'}`);
+    snapshot.id = String(snapshot.id || id);
+    return { id, snapshot };
+  });
+  renderProtocolCoverLayers_();
+}
+function protocolCoverSummary_(serialized) {
+  let parsed = [];
+  try { parsed = Array.isArray(serialized) ? serialized : JSON.parse(String(serialized || '')); } catch (error) { return ''; }
+  if (!Array.isArray(parsed) || !parsed.length) return '';
+  return parsed.map((item, index) => {
+    const name = coverEscape_(item?.name || coverKindLabel_(item?.item_kind));
+    const kind = coverKindLabel_(item?.item_kind);
+    return `${index + 1}. ${name} (${kind}; ${coverCoverageLabel_(item)}; ${coverFillLabel_(item)})`;
+  }).join(' → ');
 }
 
 restoreSupabaseSession();
