@@ -742,6 +742,51 @@ nav button.supabase-hidden { display:none !important; }
 @media(max-width:560px){.winter-advice-main{grid-template-columns:minmax(0,1fr)}.winter-profile-controls{align-items:stretch;flex-direction:column}.winter-profile-controls select,.winter-profile-controls button{width:100%;min-width:0;box-sizing:border-box}}
 </style>
 
+<style id="blanket-temperature-module-styles">
+.training-temp-control{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.training-temp-control input{flex:0 1 125px}
+.temp-step-button{min-width:42px;min-height:42px;border:1px solid var(--border);border-radius:9px;background:var(--warm);color:var(--dark);font:700 1.1rem 'DM Sans',sans-serif;cursor:pointer}
+.temp-step-button:hover{border-color:var(--accent);background:#fff}
+.temp-step-button:focus-visible,.cover-page button:focus-visible,.cover-page select:focus-visible,.cover-page input:focus-visible,.cover-page textarea:focus-visible{outline:3px solid rgba(90,122,82,.35);outline-offset:2px}
+.cover-page .card{min-width:0}
+.cover-page input[type="datetime-local"]{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:9px;background:var(--sand);font:500 .9rem 'DM Sans',sans-serif;color:var(--dark)}
+.cover-intro{font-size:.84rem;line-height:1.55;color:var(--brown)}
+.cover-note{margin-top:10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--sand);font-size:.78rem;line-height:1.5;color:var(--brown)}
+.cover-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.cover-form-grid .wide{grid-column:1/-1}
+.cover-choice-row{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.84rem;color:var(--brown)}
+.cover-choice-row input{width:auto}
+.cover-subhint{font-size:.73rem;color:#756b5e;line-height:1.45;margin-top:5px}
+.cover-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cover-actions button{width:auto;min-width:120px;margin:0;padding:10px 14px}
+.cover-status{min-height:1.3em;font-size:.82rem;color:var(--brown);margin:7px 0}
+.cover-status.error{color:#a12d21}.cover-status.ok{color:#317047}
+.cover-item-list,.cover-history-list{display:grid;gap:9px;margin-top:12px}
+.cover-item-card,.cover-history-card{border:1px solid var(--border);border-radius:11px;background:var(--sand);padding:12px}
+.cover-item-head,.cover-history-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.cover-item-head strong,.cover-history-head strong{font-size:.9rem;color:var(--dark)}
+.cover-item-meta,.cover-history-meta{font-size:.75rem;color:#756b5e;line-height:1.5;margin-top:5px}
+.cover-item-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.cover-item-actions button{width:auto;margin:0;padding:6px 10px;font-size:.75rem}
+.cover-layer-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:7px;align-items:center}
+.cover-layer-controls select{min-width:0}
+.cover-layer-list{display:grid;gap:7px;margin-top:10px}
+.cover-layer-row{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:9px;background:var(--sand);padding:8px 10px}
+.cover-layer-row .layer-name{flex:1;min-width:0;font-size:.79rem;line-height:1.35}
+.cover-layer-row button{border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--brown);padding:5px 8px;cursor:pointer}
+.cover-temp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+.cover-temp-control{display:flex;align-items:center;gap:5px}
+.cover-temp-control input{min-width:0}
+.cover-temp-control button{flex:0 0 36px;height:40px;border:1px solid var(--border);border-radius:8px;background:var(--warm);color:var(--dark);font-weight:700;cursor:pointer}
+.cover-chart-wrap{overflow-x:auto;margin-top:10px;border:1px solid var(--border);border-radius:10px;background:#fff;padding:6px}
+.cover-chart{display:block;width:100%;min-width:460px;height:auto}
+.cover-chart-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.74rem;color:var(--brown);margin-top:7px}
+.cover-legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.cover-history-filter{max-width:100%;margin:5px 0 8px}
+.cover-empty{padding:14px;text-align:center;color:#756b5e;font-size:.82rem;background:var(--sand);border-radius:9px}
+@media(max-width:620px){.cover-form-grid,.cover-temp-grid{grid-template-columns:minmax(0,1fr)}.cover-actions{flex-direction:column}.cover-actions button{width:100%}.cover-item-head,.cover-history-head{flex-direction:column}.cover-layer-controls{grid-template-columns:minmax(0,1fr)}.cover-layer-controls button{width:100%}}
+@media(prefers-reduced-motion:reduce){.temp-step-button{transition:none!important}}
+</style>
 </head>
 <body>
 
@@ -830,6 +875,7 @@ nav button.supabase-hidden { display:none !important; }
 <button data-page="rueckenkarte">🗺️ Rückenkarte</button>
 <button data-page="auffaelligkeiten">&#129466; Auff&auml;lligkeiten</button>
 <button data-page="gesundheit">🏥 Gesundheit</button>
+<button data-page="decken">🧥 Decken &amp; Temperatur</button>
 <button data-page="futter">🌾 Futter</button>
 <button data-page="futterplan">📋 Futterplan</button>
 <button data-page="budget">💶 Budget</button>
@@ -1078,8 +1124,13 @@ nav button.supabase-hidden { display:none !important; }
 <label><input name="wetter" type="radio" value="❄️"/><span>❄️</span></label>
 <label><input name="wetter" type="radio" value="🌫️"/><span>🌫️</span></label>
 </div>
-<label class="field-label">Temperatur (°C)</label>
-<input id="t-temp" placeholder="z.B. 18" style="width:120px" type="number"/>
+<label class="field-label" for="t-temp">Temperatur (°C)</label>
+<div class="training-temp-control">
+  <input id="t-temp" placeholder="z. B. −3" style="width:120px" type="number" step="0.1" inputmode="decimal" aria-label="Außentemperatur in Grad Celsius"/>
+  <button type="button" class="temp-step-button" aria-label="Temperatur um ein Grad senken" onclick="adjustSignedTemperature('t-temp',-1)">−</button>
+  <button type="button" class="temp-step-button" aria-label="Temperatur um ein Grad erhöhen" onclick="adjustSignedTemperature('t-temp',1)">+</button>
+</div>
+<button type="button" class="btn-toggle" style="width:auto;margin:8px 0 0;padding:7px 10px" onclick="openCoverTemperatureFromTraining()">🌡️ Temperaturcheck zur Decke</button>
 </div>
 <div class="card">
 <div class="card-title">🏇 Training</div>
@@ -1561,6 +1612,110 @@ nav button.supabase-hidden { display:none !important; }
 </div>
 
 <!-- ═══ PAGE 3: GESUNDHEIT ═══ -->
+<div class="page cover-page" id="page-decken">
+  <div class="card">
+    <div class="card-title">🧥 Decken & Temperatur</div>
+    <p class="cover-intro">Verwalte Decken und Liner je Pferd, halte Kombinationen fest und vergleiche Messwerte über die Zeit. Die Liste ist für berechtigte Mitglieder dieses Pferdes sichtbar.</p>
+    <p class="cover-note">Brustfreiheit, Bedeckung und Füllungszonen werden getrennt erfasst. So passen auch Führanlagendecken, reine Rückendecken sowie Decken und Liner mit unterschiedlicher Rücken- und Restfüllung hinein.</p>
+    <div id="cover-module-status" class="cover-status" role="status" aria-live="polite">Zum Laden bitte anmelden.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🗂️ Decken und Liner verwalten</div>
+    <form id="cover-item-form" onsubmit="saveCoverItem(event)">
+      <div class="cover-form-grid">
+        <div>
+          <label class="field-label" for="cover-item-name">Name</label>
+          <input id="cover-item-name" type="text" maxlength="120" placeholder="z. B. Führanlagendecke blau" required/>
+        </div>
+        <div>
+          <label class="field-label" for="cover-item-kind">Art</label>
+          <select id="cover-item-kind"><option value="blanket">Decke</option><option value="liner">Liner</option></select>
+        </div>
+        <div>
+          <label class="field-label" for="cover-item-use">Einsatzbereich</label>
+          <select id="cover-item-use"><option value="outdoor">Außendecke / Weide</option><option value="stable">Stalldecke</option><option value="leading">Führanlage / Bewegung</option><option value="other">Sonstiges / universell</option></select>
+        </div>
+        <div>
+          <label class="field-label" for="cover-item-coverage">Bedeckung</label>
+          <select id="cover-item-coverage"><option value="full">Voll</option><option value="back_only">Nur Rücken / halb</option></select>
+        </div>
+        <div class="wide">
+          <label class="cover-choice-row"><input id="cover-item-chest-free" type="checkbox"/> Brustbereich bleibt frei / ausgeschnitten</label>
+          <div class="cover-subhint">Unabhängig von „voll“ oder „nur Rücken“, damit auch besondere Schnitte abgebildet werden können.</div>
+        </div>
+        <div class="wide">
+          <label class="field-label" for="cover-item-fill-mode">Füllung</label>
+          <select id="cover-item-fill-mode" onchange="toggleCoverFillInputs()"><option value="unknown">Nicht angegeben</option><option value="uniform">Eine Grammzahl für alle bedeckten Bereiche</option><option value="zoned">Unterschiedliche Grammzahlen je Bereich</option></select>
+        </div>
+        <div id="cover-fill-uniform" class="wide" hidden>
+          <label class="field-label" for="cover-item-fill">Füllung (g)</label>
+          <input id="cover-item-fill" type="number" min="0" step="1" inputmode="numeric" placeholder="z. B. 100"/>
+        </div>
+        <div id="cover-fill-zoned" class="wide" hidden>
+          <div class="cover-form-grid">
+            <div><label class="field-label" for="cover-item-fill-back">Rücken (g)</label><input id="cover-item-fill-back" type="number" min="0" step="1" inputmode="numeric" placeholder="z. B. 150"/></div>
+            <div><label class="field-label" for="cover-item-fill-other">Übrige bedeckte Bereiche (g)</label><input id="cover-item-fill-other" type="number" min="0" step="1" inputmode="numeric" placeholder="z. B. 100"/></div>
+          </div>
+          <div class="cover-subhint">Bei „nur Rücken“ genügt der Rückenwert. Die gleichen Zonen gelten für Decken und Liner.</div>
+        </div>
+        <div class="wide">
+          <label class="field-label" for="cover-item-note">Notiz (optional)</label>
+          <textarea id="cover-item-note" maxlength="1000" placeholder="Marke, Passform oder weitere Hinweise"></textarea>
+        </div>
+      </div>
+      <div class="cover-actions">
+        <button id="cover-item-save" class="btn btn-accent" type="submit">➕ Decke / Liner speichern</button>
+        <button id="cover-item-cancel" class="btn-toggle" type="button" onclick="resetCoverItemForm()" hidden>Abbrechen</button>
+      </div>
+    </form>
+    <div id="cover-item-list" class="cover-item-list"><div class="cover-empty">Noch keine Decken oder Liner angelegt.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌡️ Temperaturcheck eintragen</div>
+    <p class="cover-intro">Ein Check kann eine oder mehrere Schichten enthalten. Die ausgewählte Kombination wird als Momentaufnahme gespeichert, damit spätere Änderungen am Katalog alte Messungen nicht verändern.</p>
+    <label class="field-label" for="cover-check-time">Messzeit</label>
+    <input id="cover-check-time" type="datetime-local"/>
+    <label class="field-label" for="cover-layer-select">Getragene Decken / Liner – von innen nach außen</label>
+    <div class="cover-layer-controls">
+      <select id="cover-layer-select"><option value="">Erst Decken oder Liner anlegen</option></select>
+      <button class="btn-toggle" type="button" onclick="addCoverLayer()">＋ Schicht hinzufügen</button>
+    </div>
+    <div id="cover-layer-list" class="cover-layer-list"><div class="cover-empty">Keine Schicht ausgewählt – zum Beispiel für einen Check ohne Decke.</div></div>
+    <div class="cover-temp-grid">
+      <div>
+        <label class="field-label" for="cover-body-temp">Körpertemperatur (°C)</label>
+        <div class="cover-temp-control"><input id="cover-body-temp" type="text" inputmode="decimal" placeholder="z. B. 37,2" aria-label="Körpertemperatur in Grad Celsius"/><button type="button" aria-label="Körpertemperatur um ein Grad senken" onclick="adjustCoverTemperature('cover-body-temp',-1)">−</button><button type="button" aria-label="Körpertemperatur um ein Grad erhöhen" onclick="adjustCoverTemperature('cover-body-temp',1)">+</button></div>
+      </div>
+      <div>
+        <label class="field-label" for="cover-under-temp">Temperatur unter der Decke (°C)</label>
+        <div class="cover-temp-control"><input id="cover-under-temp" type="text" inputmode="decimal" placeholder="z. B. 18,5" aria-label="Temperatur unter der Decke in Grad Celsius"/><button type="button" aria-label="Temperatur unter der Decke um ein Grad senken" onclick="adjustCoverTemperature('cover-under-temp',-1)">−</button><button type="button" aria-label="Temperatur unter der Decke um ein Grad erhöhen" onclick="adjustCoverTemperature('cover-under-temp',1)">+</button></div>
+      </div>
+      <div>
+        <label class="field-label" for="cover-ambient-temp">Außentemperatur (°C, optional)</label>
+        <div class="cover-temp-control"><input id="cover-ambient-temp" type="text" inputmode="decimal" placeholder="z. B. −3" aria-label="Außentemperatur in Grad Celsius"/><button type="button" aria-label="Außentemperatur um ein Grad senken" onclick="adjustCoverTemperature('cover-ambient-temp',-1)">−</button><button type="button" aria-label="Außentemperatur um ein Grad erhöhen" onclick="adjustCoverTemperature('cover-ambient-temp',1)">+</button></div>
+      </div>
+    </div>
+    <div class="cover-form-grid">
+      <div><label class="field-label" for="cover-body-method">Methode Körpertemperatur (optional)</label><select id="cover-body-method"><option value="">Nicht angegeben</option><option>Rektal</option><option>Ohr</option><option>Andere</option></select></div>
+      <div><label class="field-label" for="cover-sensor-position">Position des Decken-Thermometers (optional)</label><input id="cover-sensor-position" type="text" maxlength="120" placeholder="z. B. Widerrist / Rücken"/></div>
+      <div class="wide"><label class="field-label" for="cover-check-note">Notiz (optional)</label><textarea id="cover-check-note" maxlength="1500" placeholder="Zum Beispiel Messumstände oder wie lange die Decke bereits getragen wurde"></textarea></div>
+    </div>
+    <p class="cover-note">Mindestens Körpertemperatur oder Temperatur unter der Decke eintragen. Die App zeigt Messwerte und Verläufe, stellt aber keine Diagnose und leitet keine automatische Deckenempfehlung ab.</p>
+    <button id="cover-check-save" class="btn btn-accent" type="button" onclick="saveCoverCheck()">💾 Temperaturcheck speichern</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📈 Verlauf nach Kombination</div>
+    <label class="field-label" for="cover-history-filter">Kombination</label>
+    <select id="cover-history-filter" class="cover-history-filter" onchange="renderCoverHistory()"><option value="all">Alle Kombinationen</option></select>
+    <div id="cover-chart-wrap" class="cover-chart-wrap"><div class="cover-empty">Noch keine Messwerte für einen Verlauf vorhanden.</div></div>
+    <div class="cover-chart-legend"><span><i class="cover-legend-dot" style="background:#a44c3f"></i>Körper</span><span><i class="cover-legend-dot" style="background:#3d7891"></i>Unter der Decke</span><span><i class="cover-legend-dot" style="background:#8b7a4b"></i>Außen</span></div>
+    <div id="cover-history-list" class="cover-history-list"><div class="cover-empty">Noch keine Temperaturchecks gespeichert.</div></div>
+  </div>
+</div>
+
 <div class="page" id="page-gesundheit">
 <div class="card">
 <div class="card-title">🏥 Gesundheitseintrag</div>
@@ -1835,7 +1990,7 @@ nav button.supabase-hidden { display:none !important; }
 // Nach dem Einrichten des Scripts hier die URL eintragen:
 // ═══════════════════════════════════════════════════════
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz2OLm85kyZOYRsiSpHAZJP8OkpjhUFxx-HE44jjJYtupFo13cibhdbgB5qKg-M-l8LEg/exec';
-const APP_BUILD = 'ludwig-profile-reminders-v5';
+const APP_BUILD = 'ludwig-profile-reminders-v6';
 const SHEET_ID   = '1cd4FTxAs161478ACAbbx9Bc6Vhy3v-A2e96b_kzPtZE';
 window.__LUDWIG_SUPABASE_ENABLED__ = true;
 
@@ -2046,6 +2201,7 @@ function setHorse(key) {
   if (active.id === 'page-verlauf') renderVerlauf();
   if (active.id === 'page-pat') renderPAT();
   if (active.id === 'page-gesundheit') renderGesundheit();
+  if (active.id === 'page-decken') renderHorseBlanketModule();
   if (active.id === 'page-futter') { renderMonthBar('futter'); renderFutter(); }
   if (active.id === 'page-futterplan') renderFutterplanView();
   if (active.id === 'page-woche') { weekData = {}; renderWoche(); }
@@ -2192,6 +2348,7 @@ function showPage(name, btn) {
   if (name === 'verlauf') renderVerlauf();
   if (name === 'pat') renderPAT();
   if (name === 'gesundheit') renderGesundheit();
+  if (name === 'decken') renderHorseBlanketModule();
   if (name === 'futter') { renderMonthBar('futter'); renderFutter(); }
   if (name === 'budget') { renderMonthBar('budget'); renderBudget(); }
   if (name === 'futterplan') renderFutterplanView();
@@ -6784,6 +6941,513 @@ document.getElementById('supabase-password').addEventListener('keydown', event =
 document.getElementById('supabase-password-dialog').addEventListener('click', event => {
   if (event.target === event.currentTarget) event.currentTarget.close();
 });
+
+// ── Decken & Temperatur ──────────────────────────────────────
+const coverModuleState_ = window.__LUDWIG_COVER_STATE__ || {
+  horseKey: '', items: [], checks: [], layers: [], editingItemId: null, loadToken: 0
+};
+window.__LUDWIG_COVER_STATE__ = coverModuleState_;
+
+function coverEscape_(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function coverStatus_(text, kind='') {
+  const node = document.getElementById('cover-module-status');
+  if (!node) return;
+  node.textContent = text;
+  node.classList.toggle('error', kind === 'error');
+  node.classList.toggle('ok', kind === 'ok');
+}
+function coverContext_() {
+  const client = window.__LUDWIG_SUPABASE_CLIENT__;
+  const profile = window.__LUDWIG_PROFILE__;
+  const horseId = window.__LUDWIG_HORSE_ID_BY_KEY?.get(currentHorse);
+  if (!client || !profile || !horseId) throw new Error('Bitte anmelden und ein freigeschaltetes Pferd auswählen.');
+  if (!window.__LUDWIG_HORSE_IDS?.includes(horseId)) throw new Error('Für dieses Pferd ist kein Zugriff freigeschaltet.');
+  return { client, profile, horseId, horseKey: currentHorse };
+}
+function coverCanEdit_(record) {
+  const profileId = String(window.__LUDWIG_PROFILE__?.id || '');
+  let owner = false;
+  try { owner = typeof supabaseCanManageOwnerArea === 'function' && supabaseCanManageOwnerArea(); } catch (e) {}
+  return owner || (!!profileId && String(record?.created_by || '') === profileId);
+}
+function coverLocalDateTime_() {
+  const date = new Date();
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+}
+function coverParseTemperature_(value) {
+  const text = String(value ?? '').trim().replace(/[−–]/g, '-').replace(',', '.');
+  if (!text) return null;
+  const number = Number(text);
+  return Number.isFinite(number) ? number : NaN;
+}
+function coverParseOptionalInteger_(value, label) {
+  const text = String(value ?? '').trim();
+  if (!text) return null;
+  const number = Number(text);
+  if (!Number.isInteger(number) || number < 0) throw new Error(`${label}: Bitte eine ganze Grammzahl ab null eingeben.`);
+  return number;
+}
+function coverFormatNumber_(value, digits=1) {
+  const number = Number(value);
+  return Number.isFinite(number) ? new Intl.NumberFormat('de-DE', { maximumFractionDigits:digits }).format(number) : '—';
+}
+function coverFormatDate_(value, withTime=true) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value || '—');
+  return new Intl.DateTimeFormat('de-DE', withTime
+    ? { dateStyle:'medium', timeStyle:'short' }
+    : { dateStyle:'medium' }).format(date);
+}
+function coverKindLabel_(kind) { return kind === 'liner' ? 'Liner' : 'Decke'; }
+function coverUseLabel_(use) {
+  return ({ outdoor:'Außendecke / Weide', stable:'Stalldecke', leading:'Führanlage / Bewegung', other:'Sonstiges / universell' })[use] || 'Sonstiges / universell';
+}
+function coverFillLabel_(item) {
+  if (item?.fill_mode === 'uniform' && item.fill_grams !== null && item.fill_grams !== undefined) return `${coverFormatNumber_(item.fill_grams,0)} g gleichmäßig`;
+  if (item?.fill_mode === 'zoned') {
+    const parts = [];
+    if (item.fill_back_grams !== null && item.fill_back_grams !== undefined) parts.push(`Rücken ${coverFormatNumber_(item.fill_back_grams,0)} g`);
+    if (item.fill_other_grams !== null && item.fill_other_grams !== undefined) parts.push(`übrige Bereiche ${coverFormatNumber_(item.fill_other_grams,0)} g`);
+    return parts.length ? parts.join(' · ') : 'Zonierte Füllung, Werte nicht angegeben';
+  }
+  return 'Füllung nicht angegeben';
+}
+function coverCoverageLabel_(item) {
+  const coverage = item?.coverage === 'back_only' ? 'Nur Rücken' : 'Voll';
+  return item?.chest_free ? `${coverage}, Brust frei` : coverage;
+}
+function coverSnapshotFromItem_(item) {
+  return {
+    id: item.id,
+    name: item.name,
+    item_kind: item.item_kind,
+    use_type: item.use_type,
+    coverage: item.coverage,
+    chest_free: Boolean(item.chest_free),
+    fill_mode: item.fill_mode,
+    fill_grams: item.fill_grams,
+    fill_back_grams: item.fill_back_grams,
+    fill_other_grams: item.fill_other_grams
+  };
+}
+function coverSnapshotLabel_(snapshot) {
+  const layers = Array.isArray(snapshot) ? snapshot : [];
+  if (!layers.length) return 'Ohne Decke / Liner';
+  return layers.map((item, index) => `${index + 1}. ${item.name || coverKindLabel_(item.item_kind)} (${coverKindLabel_(item.item_kind)}; ${coverCoverageLabel_(item)}; ${coverFillLabel_(item)})`).join(' → ');
+}
+function coverCombinationKey_(snapshot) {
+  return JSON.stringify((Array.isArray(snapshot) ? snapshot : []).map(item => String(item?.id || `${item?.item_kind || ''}:${item?.name || ''}`)));
+}
+function coverSetValue_(id, value) {
+  const element = document.getElementById(id);
+  if (element) element.value = value === null || value === undefined ? '' : String(value);
+}
+function adjustSignedTemperature(id, delta) {
+  const input = document.getElementById(id);
+  if (!input) return;
+  const current = coverParseTemperature_(input.value);
+  const next = (Number.isFinite(current) ? current : 0) + Number(delta || 0);
+  input.value = String(Math.round(next * 10) / 10);
+  input.dispatchEvent(new Event('input', { bubbles:true }));
+  input.dispatchEvent(new Event('change', { bubbles:true }));
+}
+function adjustCoverTemperature(id, delta) {
+  const input = document.getElementById(id);
+  if (!input) return;
+  const current = coverParseTemperature_(input.value);
+  const next = (Number.isFinite(current) ? current : 0) + Number(delta || 0);
+  input.value = String(Math.round(next * 10) / 10).replace('.', ',');
+  input.dispatchEvent(new Event('input', { bubbles:true }));
+  input.dispatchEvent(new Event('change', { bubbles:true }));
+}
+function toggleCoverFillInputs() {
+  const mode = document.getElementById('cover-item-fill-mode')?.value || 'unknown';
+  const uniform = document.getElementById('cover-fill-uniform');
+  const zoned = document.getElementById('cover-fill-zoned');
+  if (uniform) uniform.hidden = mode !== 'uniform';
+  if (zoned) zoned.hidden = mode !== 'zoned';
+}
+function resetCoverItemForm() {
+  const form = document.getElementById('cover-item-form');
+  form?.reset();
+  coverModuleState_.editingItemId = null;
+  toggleCoverFillInputs();
+  const save = document.getElementById('cover-item-save');
+  const cancel = document.getElementById('cover-item-cancel');
+  if (save) save.textContent = '➕ Decke / Liner speichern';
+  if (cancel) cancel.hidden = true;
+}
+function coverCreateButton_(label, action, id, className='btn-toggle') {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = className;
+  button.textContent = label;
+  button.dataset.action = action;
+  button.dataset.id = id;
+  return button;
+}
+function renderCoverItems_() {
+  const list = document.getElementById('cover-item-list');
+  if (!list) return;
+  list.replaceChildren();
+  if (!coverModuleState_.items.length) {
+    const empty = document.createElement('div'); empty.className = 'cover-empty';
+    empty.textContent = 'Noch keine aktiven Decken oder Liner angelegt.'; list.appendChild(empty);
+    renderCoverLayerOptions_(); return;
+  }
+  for (const item of coverModuleState_.items) {
+    const card = document.createElement('article'); card.className = 'cover-item-card';
+    const head = document.createElement('div'); head.className = 'cover-item-head';
+    const title = document.createElement('strong'); title.textContent = item.name || 'Ohne Namen';
+    const kind = document.createElement('span'); kind.className = 'cover-item-meta'; kind.textContent = coverKindLabel_(item.item_kind);
+    head.append(title, kind);
+    const meta = document.createElement('div'); meta.className = 'cover-item-meta';
+    meta.textContent = `${coverUseLabel_(item.use_type)} · ${coverCoverageLabel_(item)} · ${coverFillLabel_(item)}`;
+    card.append(head, meta);
+    if (item.note) { const note = document.createElement('div'); note.className = 'cover-item-meta'; note.textContent = item.note; card.appendChild(note); }
+    if (coverCanEdit_(item)) {
+      const actions = document.createElement('div'); actions.className = 'cover-item-actions';
+      const edit = coverCreateButton_('Bearbeiten', 'edit-item', item.id);
+      const hide = coverCreateButton_('Ausblenden', 'hide-item', item.id, 'btn-delete');
+      actions.append(edit, hide); card.appendChild(actions);
+    }
+    list.appendChild(card);
+  }
+  list.querySelectorAll('button[data-action="edit-item"]').forEach(button => button.addEventListener('click', () => editCoverItem(button.dataset.id)));
+  list.querySelectorAll('button[data-action="hide-item"]').forEach(button => button.addEventListener('click', () => hideCoverItem(button.dataset.id)));
+  renderCoverLayerOptions_();
+}
+function renderCoverLayerOptions_() {
+  const select = document.getElementById('cover-layer-select');
+  if (!select) return;
+  const previous = select.value;
+  select.replaceChildren();
+  const placeholder = document.createElement('option'); placeholder.value = '';
+  placeholder.textContent = coverModuleState_.items.length ? 'Decke oder Liner auswählen' : 'Erst Decken oder Liner anlegen';
+  select.appendChild(placeholder);
+  for (const item of coverModuleState_.items) {
+    const option = document.createElement('option'); option.value = item.id;
+    option.textContent = `${item.name} · ${coverKindLabel_(item.item_kind)}`;
+    select.appendChild(option);
+  }
+  if (coverModuleState_.items.some(item => item.id === previous)) select.value = previous;
+  renderCoverLayers_();
+}
+function renderCoverLayers_() {
+  const list = document.getElementById('cover-layer-list');
+  if (!list) return;
+  list.replaceChildren();
+  if (!coverModuleState_.layers.length) {
+    const empty = document.createElement('div'); empty.className = 'cover-empty';
+    empty.textContent = 'Keine Schicht ausgewählt – zum Beispiel für einen Check ohne Decke.'; list.appendChild(empty); return;
+  }
+  coverModuleState_.layers.forEach((id, index) => {
+    const item = coverModuleState_.items.find(candidate => candidate.id === id);
+    if (!item) return;
+    const row = document.createElement('div'); row.className = 'cover-layer-row';
+    const text = document.createElement('div'); text.className = 'layer-name';
+    text.textContent = `${index + 1}. ${item.name} (${coverKindLabel_(item.item_kind)} · ${coverCoverageLabel_(item)} · ${coverFillLabel_(item)})`;
+    const up = coverCreateButton_('↑', 'layer-up', id); up.setAttribute('aria-label', `${item.name} eine Schicht nach innen verschieben`); up.disabled = index === 0;
+    const down = coverCreateButton_('↓', 'layer-down', id); down.setAttribute('aria-label', `${item.name} eine Schicht nach außen verschieben`); down.disabled = index === coverModuleState_.layers.length - 1;
+    const remove = coverCreateButton_('Entfernen', 'layer-remove', id); remove.setAttribute('aria-label', `${item.name} aus der Kombination entfernen`);
+    row.append(text, up, down, remove); list.appendChild(row);
+  });
+  list.querySelectorAll('button[data-action]').forEach(button => button.addEventListener('click', () => {
+    const index = coverModuleState_.layers.indexOf(button.dataset.id);
+    if (index < 0) return;
+    if (button.dataset.action === 'layer-up' && index > 0) [coverModuleState_.layers[index - 1], coverModuleState_.layers[index]] = [coverModuleState_.layers[index], coverModuleState_.layers[index - 1]];
+    if (button.dataset.action === 'layer-down' && index < coverModuleState_.layers.length - 1) [coverModuleState_.layers[index + 1], coverModuleState_.layers[index]] = [coverModuleState_.layers[index], coverModuleState_.layers[index + 1]];
+    if (button.dataset.action === 'layer-remove') coverModuleState_.layers.splice(index, 1);
+    renderCoverLayers_();
+  }));
+}
+function addCoverLayer() {
+  const select = document.getElementById('cover-layer-select');
+  const id = select?.value;
+  if (!id) { coverStatus_('Bitte zuerst eine Decke oder einen Liner auswählen.'); return; }
+  if (coverModuleState_.layers.includes(id)) { coverStatus_('Diese Schicht ist bereits in der Kombination.'); return; }
+  if (!coverModuleState_.items.some(item => item.id === id)) { coverStatus_('Die Auswahl ist nicht mehr verfügbar. Bitte Liste neu laden.','error'); return; }
+  coverModuleState_.layers.push(id);
+  renderCoverLayers_();
+  coverStatus_('Schicht hinzugefügt. Die Reihenfolge läuft von innen nach außen.','ok');
+}
+function editCoverItem(id) {
+  const item = coverModuleState_.items.find(candidate => candidate.id === id);
+  if (!item || !coverCanEdit_(item)) { coverStatus_('Du kannst diesen Eintrag nicht bearbeiten.','error'); return; }
+  coverModuleState_.editingItemId = id;
+  coverSetValue_('cover-item-name', item.name);
+  coverSetValue_('cover-item-kind', item.item_kind);
+  coverSetValue_('cover-item-use', item.use_type);
+  coverSetValue_('cover-item-coverage', item.coverage);
+  const chest = document.getElementById('cover-item-chest-free'); if (chest) chest.checked = Boolean(item.chest_free);
+  coverSetValue_('cover-item-fill-mode', item.fill_mode);
+  coverSetValue_('cover-item-fill', item.fill_grams);
+  coverSetValue_('cover-item-fill-back', item.fill_back_grams);
+  coverSetValue_('cover-item-fill-other', item.fill_other_grams);
+  coverSetValue_('cover-item-note', item.note);
+  toggleCoverFillInputs();
+  const save = document.getElementById('cover-item-save'); if (save) save.textContent = 'Änderungen speichern';
+  const cancel = document.getElementById('cover-item-cancel'); if (cancel) cancel.hidden = false;
+  document.getElementById('cover-item-name')?.focus();
+}
+async function hideCoverItem(id) {
+  const item = coverModuleState_.items.find(candidate => candidate.id === id);
+  if (!item || !coverCanEdit_(item)) { coverStatus_('Du kannst diesen Eintrag nicht ausblenden.','error'); return; }
+  if (!confirm(`„${item.name}“ aus der aktiven Liste ausblenden? Gespeicherte Checks behalten ihre Momentaufnahme.`)) return;
+  try {
+    const { client, profile, horseId } = coverContext_();
+    const { data, error } = await client.from('horse_cover_items').update({ is_active:false, updated_by:profile.id }).eq('id', id).eq('horse_id', horseId).select('id').maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error('Keine Änderung möglich. Prüfe deine Berechtigung.');
+    coverModuleState_.layers = coverModuleState_.layers.filter(layerId => layerId !== id);
+    await renderHorseBlanketModule();
+    coverStatus_('Eintrag ausgeblendet. Historische Checks bleiben unverändert.','ok');
+  } catch (error) { coverStatus_(`Ausblenden fehlgeschlagen: ${error.message || 'Bitte Zugriff und Migration prüfen.'}`,'error'); }
+}
+async function saveCoverItem(event) {
+  event?.preventDefault?.();
+  const button = document.getElementById('cover-item-save');
+  const name = String(document.getElementById('cover-item-name')?.value || '').trim();
+  const mode = document.getElementById('cover-item-fill-mode')?.value || 'unknown';
+  if (!name) { coverStatus_('Bitte einen Namen eingeben.','error'); document.getElementById('cover-item-name')?.focus(); return; }
+  let fillGrams = null, fillBack = null, fillOther = null;
+  try {
+    if (mode === 'uniform') fillGrams = coverParseOptionalInteger_(document.getElementById('cover-item-fill')?.value, 'Füllung');
+    if (mode === 'zoned') {
+      fillBack = coverParseOptionalInteger_(document.getElementById('cover-item-fill-back')?.value, 'Rückenfüllung');
+      fillOther = coverParseOptionalInteger_(document.getElementById('cover-item-fill-other')?.value, 'Füllung übrige Bereiche');
+      if (fillBack === null && fillOther === null) throw new Error('Bei zonierter Füllung bitte mindestens eine Bereichsfüllung angeben.');
+    }
+    if (mode === 'uniform' && fillGrams === null) throw new Error('Bitte die gleichmäßige Füllung in Gramm angeben.');
+  } catch (error) { coverStatus_(error.message,'error'); return; }
+  const oldItem = coverModuleState_.items.find(item => item.id === coverModuleState_.editingItemId);
+  if (oldItem && !coverCanEdit_(oldItem)) { coverStatus_('Du kannst diesen Eintrag nicht bearbeiten.','error'); return; }
+  const previousHorse = currentHorse;
+  if (button) { button.disabled = true; button.textContent = 'Speichern …'; }
+  try {
+    const { client, profile, horseId } = coverContext_();
+    const payload = {
+      name, item_kind:document.getElementById('cover-item-kind')?.value || 'blanket',
+      use_type:document.getElementById('cover-item-use')?.value || 'other',
+      coverage:document.getElementById('cover-item-coverage')?.value || 'full',
+      chest_free:Boolean(document.getElementById('cover-item-chest-free')?.checked),
+      fill_mode:mode, fill_grams:mode === 'uniform' ? fillGrams : null,
+      fill_back_grams:mode === 'zoned' ? fillBack : null,
+      fill_other_grams:mode === 'zoned' ? fillOther : null,
+      note:String(document.getElementById('cover-item-note')?.value || '').trim() || null,
+      is_active:true, updated_by:profile.id
+    };
+    if (coverModuleState_.editingItemId) {
+      const { data, error } = await client.from('horse_cover_items').update(payload).eq('id', coverModuleState_.editingItemId).eq('horse_id', horseId).select('id').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('Keine Änderung möglich. Prüfe deine Berechtigung.');
+    } else {
+      const { error } = await client.from('horse_cover_items').insert({ ...payload, horse_id:horseId, created_by:profile.id });
+      if (error) throw error;
+    }
+    if (currentHorse !== previousHorse) throw new Error('Das ausgewählte Pferd hat sich geändert. Bitte den Speichervorgang prüfen.');
+    resetCoverItemForm();
+    await renderHorseBlanketModule();
+    coverStatus_('Decke / Liner gespeichert.','ok');
+  } catch (error) { coverStatus_(`Speichern fehlgeschlagen: ${error.message || 'Bitte Zugriff und Migration prüfen.'}`,'error'); }
+  finally { if (button) { button.disabled = false; if (coverModuleState_.editingItemId) button.textContent = 'Änderungen speichern'; else button.textContent = '➕ Decke / Liner speichern'; } }
+}
+async function loadHorseCoverData_() {
+  const { client, horseId } = coverContext_();
+  const horseAtStart = currentHorse;
+  const [itemResult, checkResult] = await Promise.all([
+    client.from('horse_cover_items').select('*').eq('horse_id', horseId).eq('is_active', true).order('name', { ascending:true }).range(0, 499),
+    client.from('horse_cover_checks').select('*').eq('horse_id', horseId).order('measured_at', { ascending:false }).range(0, 999)
+  ]);
+  if (itemResult.error) throw itemResult.error;
+  if (checkResult.error) throw checkResult.error;
+  if (horseAtStart !== currentHorse) return false;
+  coverModuleState_.items = itemResult.data || [];
+  coverModuleState_.checks = checkResult.data || [];
+  coverModuleState_.layers = coverModuleState_.layers.filter(id => coverModuleState_.items.some(item => item.id === id));
+  return true;
+}
+async function renderHorseBlanketModule() {
+  const page = document.getElementById('page-decken');
+  if (!page) return;
+  if (coverModuleState_.horseKey !== currentHorse) {
+    coverModuleState_.horseKey = currentHorse;
+    coverModuleState_.layers = [];
+    coverModuleState_.editingItemId = null;
+    resetCoverItemForm();
+  }
+  const token = ++coverModuleState_.loadToken;
+  if (!document.getElementById('cover-check-time')?.value) coverSetValue_('cover-check-time', coverLocalDateTime_());
+  try {
+    coverContext_();
+    coverStatus_('Decken, Liner und Temperaturchecks werden geladen …');
+    const loaded = await loadHorseCoverData_();
+    if (!loaded || token !== coverModuleState_.loadToken) return;
+    renderCoverItems_();
+    renderCoverHistory();
+    const horseName = HORSES[currentHorse]?.display || HORSES[currentHorse]?.key || currentHorse;
+    coverStatus_(`Daten für ${horseName} geladen. Messwerte sind Beobachtungen, keine Diagnose oder Deckenempfehlung.`,'ok');
+  } catch (error) {
+    if (token !== coverModuleState_.loadToken) return;
+    const message = error?.code === '42P01'
+      ? 'Die Decken-Migration fehlt noch. Bitte zuerst die neue SQL-Migration lokal bereitstellen und nach Freigabe in der Testumgebung anwenden.'
+      : `Laden fehlgeschlagen: ${error.message || 'Bitte Anmeldung, Pferdezugriff und Migration prüfen.'}`;
+    coverStatus_(message,'error');
+    const items = document.getElementById('cover-item-list'); if (items) items.innerHTML = '<div class="cover-empty">Die Liste konnte nicht geladen werden.</div>';
+    const history = document.getElementById('cover-history-list'); if (history) history.innerHTML = '<div class="cover-empty">Der Verlauf konnte nicht geladen werden.</div>';
+  }
+}
+async function saveCoverCheck() {
+  const button = document.getElementById('cover-check-save');
+  const bodyTemp = coverParseTemperature_(document.getElementById('cover-body-temp')?.value);
+  const underTemp = coverParseTemperature_(document.getElementById('cover-under-temp')?.value);
+  const ambientTemp = coverParseTemperature_(document.getElementById('cover-ambient-temp')?.value);
+  if (Number.isNaN(bodyTemp) || Number.isNaN(underTemp) || Number.isNaN(ambientTemp)) { coverStatus_('Bitte Temperaturen als Zahl eingeben; Komma und Minuszeichen sind möglich.','error'); return; }
+  if (bodyTemp === null && underTemp === null) { coverStatus_('Bitte mindestens Körpertemperatur oder Temperatur unter der Decke eintragen.','error'); return; }
+  const timeValue = document.getElementById('cover-check-time')?.value;
+  const measuredAt = timeValue ? new Date(timeValue) : new Date();
+  if (Number.isNaN(measuredAt.getTime())) { coverStatus_('Bitte eine gültige Messzeit auswählen.','error'); return; }
+  const snapshot = coverModuleState_.layers.map(id => coverModuleState_.items.find(item => item.id === id)).filter(Boolean).map(coverSnapshotFromItem_);
+  const previousHorse = currentHorse;
+  if (button) { button.disabled = true; button.textContent = 'Speichern …'; }
+  try {
+    const { client, profile, horseId } = coverContext_();
+    const { error } = await client.from('horse_cover_checks').insert({
+      horse_id:horseId, measured_at:measuredAt.toISOString(),
+      body_temperature_c:bodyTemp, under_blanket_temperature_c:underTemp, ambient_temperature_c:ambientTemp,
+      body_method:String(document.getElementById('cover-body-method')?.value || '').trim() || null,
+      sensor_position:String(document.getElementById('cover-sensor-position')?.value || '').trim() || null,
+      notes:String(document.getElementById('cover-check-note')?.value || '').trim() || null,
+      combination_snapshot:snapshot, created_by:profile.id, updated_by:profile.id
+    });
+    if (error) throw error;
+    if (currentHorse !== previousHorse) throw new Error('Das ausgewählte Pferd hat sich geändert. Bitte den Speichervorgang prüfen.');
+    ['cover-body-temp','cover-under-temp','cover-ambient-temp','cover-sensor-position','cover-check-note'].forEach(id => coverSetValue_(id,''));
+    coverSetValue_('cover-body-method','');
+    coverSetValue_('cover-check-time',coverLocalDateTime_());
+    await renderHorseBlanketModule();
+    coverStatus_('Temperaturcheck gespeichert. Die damalige Kombination wurde als Momentaufnahme gesichert.','ok');
+    showToast('Temperaturcheck gespeichert.');
+  } catch (error) { coverStatus_(`Speichern fehlgeschlagen: ${error.message || 'Bitte Zugriff und Migration prüfen.'}`,'error'); }
+  finally { if (button) { button.disabled = false; button.textContent = '💾 Temperaturcheck speichern'; } }
+}
+function renderCoverHistory() {
+  const filter = document.getElementById('cover-history-filter');
+  const previous = filter?.value || 'all';
+  const combos = new Map();
+  for (const check of coverModuleState_.checks) {
+    const snapshot = Array.isArray(check.combination_snapshot) ? check.combination_snapshot : [];
+    const key = coverCombinationKey_(snapshot);
+    if (!combos.has(key)) combos.set(key, coverSnapshotLabel_(snapshot));
+  }
+  if (filter) {
+    filter.replaceChildren();
+    const all = document.createElement('option'); all.value = 'all'; all.textContent = 'Alle Kombinationen'; filter.appendChild(all);
+    for (const [key,label] of combos) { const option = document.createElement('option'); option.value = key; option.textContent = label; filter.appendChild(option); }
+    filter.value = combos.has(previous) ? previous : 'all';
+  }
+  const selected = filter?.value || 'all';
+  const checks = coverModuleState_.checks.filter(check => selected === 'all' || coverCombinationKey_(check.combination_snapshot) === selected);
+  renderCoverChart_(checks);
+  renderCoverHistoryList_(checks);
+}
+function renderCoverHistoryList_(checks) {
+  const list = document.getElementById('cover-history-list');
+  if (!list) return;
+  list.replaceChildren();
+  if (!checks.length) {
+    const empty = document.createElement('div'); empty.className = 'cover-empty';
+    empty.textContent = coverModuleState_.checks.length ? 'Keine Checks für diese Kombination.' : 'Noch keine Temperaturchecks gespeichert.';
+    list.appendChild(empty); return;
+  }
+  for (const check of checks) {
+    const card = document.createElement('article'); card.className = 'cover-history-card';
+    const head = document.createElement('div'); head.className = 'cover-history-head';
+    const title = document.createElement('strong'); title.textContent = coverFormatDate_(check.measured_at);
+    const combo = document.createElement('span'); combo.className = 'cover-history-meta'; combo.textContent = coverSnapshotLabel_(check.combination_snapshot);
+    head.append(title, combo); card.appendChild(head);
+    const values = [];
+    if (check.body_temperature_c !== null && check.body_temperature_c !== undefined) values.push(`Körper ${coverFormatNumber_(check.body_temperature_c)} °C`);
+    if (check.under_blanket_temperature_c !== null && check.under_blanket_temperature_c !== undefined) values.push(`Unter der Decke ${coverFormatNumber_(check.under_blanket_temperature_c)} °C`);
+    if (check.ambient_temperature_c !== null && check.ambient_temperature_c !== undefined) values.push(`Außen ${coverFormatNumber_(check.ambient_temperature_c)} °C`);
+    const meta = document.createElement('div'); meta.className = 'cover-history-meta'; meta.textContent = values.join(' · ') || 'Keine Temperaturwerte'; card.appendChild(meta);
+    const details = [];
+    if (check.body_method) details.push(`Körper-Methode: ${check.body_method}`);
+    if (check.sensor_position) details.push(`Sensorposition: ${check.sensor_position}`);
+    if (details.length) { const method = document.createElement('div'); method.className = 'cover-history-meta'; method.textContent = details.join(' · '); card.appendChild(method); }
+    if (check.notes) { const note = document.createElement('div'); note.className = 'cover-history-meta'; note.textContent = check.notes; card.appendChild(note); }
+    if (coverCanEdit_(check)) {
+      const actions = document.createElement('div'); actions.className = 'cover-item-actions';
+      const remove = coverCreateButton_('Check löschen', 'delete-check', check.id, 'btn-delete');
+      remove.addEventListener('click', () => deleteCoverCheck(check.id)); actions.appendChild(remove); card.appendChild(actions);
+    }
+    list.appendChild(card);
+  }
+}
+function renderCoverChart_(checks) {
+  const wrap = document.getElementById('cover-chart-wrap');
+  if (!wrap) return;
+  wrap.replaceChildren();
+  const series = [
+    { key:'body_temperature_c', label:'Körper', color:'#a44c3f' },
+    { key:'under_blanket_temperature_c', label:'Unter der Decke', color:'#3d7891' },
+    { key:'ambient_temperature_c', label:'Außen', color:'#8b7a4b' }
+  ];
+  const dates = checks.map(check => new Date(check.measured_at)).filter(date => !Number.isNaN(date.getTime()));
+  const available = series.map(item => ({ ...item, points:checks.map(check => ({ date:new Date(check.measured_at), raw:check[item.key], value:Number(check[item.key]) })).filter(point => point.raw !== null && point.raw !== undefined && point.raw !== '' && !Number.isNaN(point.date.getTime()) && Number.isFinite(point.value)) })).filter(item => item.points.length);
+  if (!checks.length || !available.length) {
+    const empty = document.createElement('div'); empty.className = 'cover-empty'; empty.textContent = checks.length ? 'Für diese Auswahl sind keine Messwerte darstellbar.' : 'Noch keine Messwerte für einen Verlauf vorhanden.'; wrap.appendChild(empty); return;
+  }
+  const width=760, height=270, left=58, right=18, top=18, bottom=44;
+  const plotWidth=width-left-right, plotHeight=height-top-bottom;
+  const values=available.flatMap(item=>item.points.map(point=>point.value));
+  let min=Math.min(...values), max=Math.max(...values);
+  if (min===max) { min-=1; max+=1; } else { const pad=(max-min)*.08; min-=pad; max+=pad; }
+  const timeValues=dates.map(date=>date.getTime());
+  const minTime=Math.min(...timeValues), maxTime=Math.max(...timeValues);
+  const xFor=date=>maxTime===minTime?left+plotWidth/2:left+((date.getTime()-minTime)/(maxTime-minTime))*plotWidth;
+  const yFor=value=>top+((max-value)/(max-min))*plotHeight;
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg'); svg.setAttribute('viewBox',`0 0 ${width} ${height}`); svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',`Temperaturverlauf mit ${checks.length} Checks`);
+  const desc=document.createElementNS(ns,'desc'); desc.textContent='Gemessene Körper-, Unterdecken- und optionalen Außentemperaturen über die Zeit. Keine Diagnose oder Empfehlung.'; svg.appendChild(desc);
+  const line=(x1,y1,x2,y2,color='#ddd',w='1')=>{const el=document.createElementNS(ns,'line');el.setAttribute('x1',x1);el.setAttribute('y1',y1);el.setAttribute('x2',x2);el.setAttribute('y2',y2);el.setAttribute('stroke',color);el.setAttribute('stroke-width',w);svg.appendChild(el);};
+  const text=(x,y,value,anchor='middle')=>{const el=document.createElementNS(ns,'text');el.setAttribute('x',x);el.setAttribute('y',y);el.setAttribute('text-anchor',anchor);el.setAttribute('fill','#756b5e');el.setAttribute('font-size','11');el.textContent=value;svg.appendChild(el);};
+  for(let i=0;i<5;i++){const value=max-(max-min)*i/4;const y=yFor(value);line(left,y,width-right,y,'#e7e1d8','1');text(left-8,y+4,coverFormatNumber_(value),'end');}
+  line(left,top,left,height-bottom,'#b8aea0','1'); line(left,height-bottom,width-right,height-bottom,'#b8aea0','1');
+  const ordered=available.map(item=>({...item,points:item.points.slice().sort((a,b)=>a.date-b.date)}));
+  for(const item of ordered){
+    const points=item.points.map(point=>`${xFor(point.date)},${yFor(point.value)}`).join(' ');
+    if(item.points.length>1){const poly=document.createElementNS(ns,'polyline');poly.setAttribute('points',points);poly.setAttribute('fill','none');poly.setAttribute('stroke',item.color);poly.setAttribute('stroke-width','2.5');poly.setAttribute('stroke-linecap','round');poly.setAttribute('stroke-linejoin','round');svg.appendChild(poly);}
+    for(const point of item.points){const circle=document.createElementNS(ns,'circle');circle.setAttribute('cx',xFor(point.date));circle.setAttribute('cy',yFor(point.value));circle.setAttribute('r','4');circle.setAttribute('fill',item.color);circle.setAttribute('stroke','#fff');circle.setAttribute('stroke-width','1.5');const title=document.createElementNS(ns,'title');title.textContent=`${item.label}: ${coverFormatNumber_(point.value)} °C · ${coverFormatDate_(point.date)}`;circle.appendChild(title);svg.appendChild(circle);}
+  }
+  const ticks= Math.min(5,checks.length);
+  for(let i=0;i<ticks;i++){const index=ticks===1?0:Math.round(i*(checks.length-1)/(ticks-1));const check=checks.slice().sort((a,b)=>new Date(a.measured_at)-new Date(b.measured_at))[index];if(!check)continue;const date=new Date(check.measured_at);text(xFor(date),height-17,new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit'}).format(date));}
+  const unit=document.createElementNS(ns,'text');unit.setAttribute('x','15');unit.setAttribute('y','18');unit.setAttribute('fill','#756b5e');unit.setAttribute('font-size','11');unit.textContent='°C';svg.appendChild(unit);
+  wrap.appendChild(svg);
+}
+async function deleteCoverCheck(id) {
+  const check=coverModuleState_.checks.find(item=>item.id===id);
+  if(!check||!coverCanEdit_(check)){coverStatus_('Du kannst diesen Check nicht löschen.','error');return;}
+  if(!confirm('Diesen Temperaturcheck löschen? Die gespeicherte Momentaufnahme wird ebenfalls entfernt.'))return;
+  try{
+    const {client,horseId}=coverContext_();
+    const {data,error}=await client.from('horse_cover_checks').delete().eq('id',id).eq('horse_id',horseId).select('id').maybeSingle();
+    if(error)throw error;
+    if(!data)throw new Error('Keine Löschung möglich. Prüfe deine Berechtigung.');
+    await renderHorseBlanketModule(); coverStatus_('Temperaturcheck gelöscht.','ok');
+  }catch(error){coverStatus_(`Löschen fehlgeschlagen: ${error.message||'Bitte Zugriff prüfen.'}`,'error');}
+}
+function openCoverTemperatureFromTraining() {
+  const button=document.querySelector('nav button[data-page="decken"]');
+  showPage('decken',button);
+  document.getElementById('page-decken')?.scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>document.getElementById('cover-body-temp')?.focus({preventScroll:true}),80);
+}
+
 restoreSupabaseSession();
 </script>
 
