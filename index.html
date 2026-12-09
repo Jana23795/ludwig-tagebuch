@@ -744,6 +744,9 @@ nav button.supabase-hidden { display:none !important; }
 
 <style id="blanket-temperature-module-styles">
 .training-temp-control{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.time-of-day-group{gap:7px;margin:7px 0 4px}
+.time-of-day-group label{font-size:.82rem;padding:7px 10px;min-height:38px;display:inline-flex;align-items:center}
+.time-of-day-group label.checked{border-color:var(--accent);background:var(--warm);box-shadow:0 0 0 2px var(--accent)}
 .training-temp-control input{flex:0 1 125px}
 .temp-step-button{min-width:42px;min-height:42px;border:1px solid var(--border);border-radius:9px;background:var(--warm);color:var(--dark);font:700 1.1rem 'DM Sans',sans-serif;cursor:pointer}
 .temp-step-button:hover{border-color:var(--accent);background:#fff}
@@ -1129,6 +1132,15 @@ nav button.supabase-hidden { display:none !important; }
   <input id="t-temp" placeholder="z. B. −3" style="width:120px" type="number" step="0.1" inputmode="decimal" aria-label="Außentemperatur in Grad Celsius"/>
   <button type="button" class="temp-step-button" aria-label="Temperatur um ein Grad senken" onclick="adjustSignedTemperature('t-temp',-1)">−</button>
   <button type="button" class="temp-step-button" aria-label="Temperatur um ein Grad erhöhen" onclick="adjustSignedTemperature('t-temp',1)">+</button>
+</div>
+<label class="field-label" id="t-tageszeit-label" style="margin-top:12px">Tageszeit (optional)</label>
+<div class="weather-group time-of-day-group" id="t-tageszeit" role="radiogroup" aria-labelledby="t-tageszeit-label">
+  <label><input name="tageszeit" type="radio" value="Morgens"/><span>Morgens</span></label>
+  <label><input name="tageszeit" type="radio" value="Vormittags"/><span>Vormittags</span></label>
+  <label><input name="tageszeit" type="radio" value="Mittags"/><span>Mittags</span></label>
+  <label><input name="tageszeit" type="radio" value="Nachmittags"/><span>Nachmittags</span></label>
+  <label><input name="tageszeit" type="radio" value="Abends"/><span>Abends</span></label>
+  <label><input name="tageszeit" type="radio" value="Nachts"/><span>Nachts</span></label>
 </div>
 <button type="button" class="btn-toggle" style="width:auto;margin:8px 0 0;padding:7px 10px" onclick="openCoverTemperatureFromTraining()">🌡️ Temperaturcheck zur Decke</button>
 </div>
@@ -2010,7 +2022,7 @@ nav button.supabase-hidden { display:none !important; }
 // Nach dem Einrichten des Scripts hier die URL eintragen:
 // ═══════════════════════════════════════════════════════
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz2OLm85kyZOYRsiSpHAZJP8OkpjhUFxx-HE44jjJYtupFo13cibhdbgB5qKg-M-l8LEg/exec';
-const APP_BUILD = 'ludwig-profile-reminders-v9';
+const APP_BUILD = 'ludwig-profile-reminders-v10';
 const SHEET_ID   = '1cd4FTxAs161478ACAbbx9Bc6Vhy3v-A2e96b_kzPtZE';
 window.__LUDWIG_SUPABASE_ENABLED__ = true;
 
@@ -3175,7 +3187,8 @@ async function saveTraining() {
     getRadio('geschwitzt'),                // Geschwitzt? (column 40)
     ...getBridleSubfieldValues(),           // Bit selections (columns 41-44)
     $('t-geschwitzt-intensitaet').value,     // Geschwitzt-Stärke (column 45)
-    getProtocolCoverSnapshot_()              // Inventar-Deckenlagen als Momentaufnahme (column 46)
+    getProtocolCoverSnapshot_(),             // Inventar-Deckenlagen als Momentaufnahme (column 46)
+    getRadio('tageszeit')                     // Tageszeit der Arbeit (column 47)
   ];
 
   if (archiveEntryEditState_) {
@@ -3239,7 +3252,7 @@ async function renderVerlauf() {
       _rowIndex: rowIndex, // 1-based, +1 for header
       riderProfileId: protocolMeta.riderProfileId || '', lessonWith: protocolMeta.lessonWith || '',
       ts: r[0], datum: extractDateKey_(r[1]) || r[1], wer: r[2], stimmung: r[3],
-      wetter: r[4], temp: r[5], art: r[6], dauer: r[7],
+      wetter: r[4], temp: r[5], tageszeit: r[47] || '', art: r[6], dauer: r[7],
       zaeum: r[8], zaeum_s: r[9], sattel: r[10], sattel_s: r[11],
       futter_plan: r[12], futter_abw: r[13], verdauung: r[14],
       atmung: r[15], inhaliert: r[16], verletzung: r[17], verletzung_w: r[18], kommentar: r[19],
@@ -3440,7 +3453,7 @@ function populateTrainingFormFromProtocolRow_(row) {
   Object.entries(checkboxFields).forEach(([groupId,index]) => setTrainingCheckboxGroup_(groupId,row[index]));
   const radioFields = {
     stimmung:3, wetter:4, futterplan:12, verdauung:14, atmung:15,
-    inhaliert:16, verletzung:17, aufgegessen:30, eingedeckt:33, geschwitzt:40
+    inhaliert:16, verletzung:17, aufgegessen:30, eingedeckt:33, geschwitzt:40, tageszeit:47
   };
   Object.entries(radioFields).forEach(([name,index]) => setTrainingRadio_(name,row[index]));
   if (typeof setProtocolCoverSnapshotFromRow_ === 'function') setProtocolCoverSnapshotFromRow_(row[46]);
@@ -3631,6 +3644,7 @@ function renderVerlaufList() {
         ${detailRow('Geschirr / Kutsche', (e.geschirr || '') + (e.geschirr_s ? ' / ' + e.geschirr_s : ''))}
         ${detailRow('Schutz & Decken', (e.schutz || '') + (e.schutz_kommentar ? ' / ' + e.schutz_kommentar : ''))}
         ${detailRow('Eingedeckt', e.eingedeckt || '')}
+        ${e.tageszeit ? detailRow('Tageszeit', coverEscape_(e.tageszeit)) : ''}
         ${e.eingedeckt === 'Ja' ? detailRow('Deckentyp / Gramm (manuell)', (e.deckentyp || '') + (e.decke_gramm ? ' / ' + e.decke_gramm + ' g' : '') + (e.decke_kommentar ? ' / ' + e.decke_kommentar : '')) : ''}
         ${e.eingedeckt === 'Ja' && e.decke_lagen ? detailRow('Inventar-Lagen (innen → außen)', protocolCoverSummary_(e.decke_lagen)) : ''}
         ${detailRow('Futter gemäß Plan', e.futter_plan + (e.futter_abw ? ' – Abw.: ' + e.futter_abw : ''))}
@@ -6661,7 +6675,7 @@ async function appendRowToSupabase(tab, row) {
   if (!client || !horseId || !info.module) throw new Error('Supabase-Ziel für diesen Bereich nicht gefunden.');
   const headers = (window.__LUDWIG_HEADERS_BY_TAB[tab] || []).slice();
   if (info.module === 'protokoll' && Array.isArray(row)) {
-    const protocolHeaders = {40:'Geschwitzt?',41:'Gebiss zur Trense',42:'Kandarenart',43:'Kandarengebiss',44:'Unterleggebiss',45:'Geschwitzt Stärke',46:'Deckenlagen (JSON)'};
+    const protocolHeaders = {40:'Geschwitzt?',41:'Gebiss zur Trense',42:'Kandarenart',43:'Kandarengebiss',44:'Unterleggebiss',45:'Geschwitzt Stärke',46:'Deckenlagen (JSON)',47:'Tageszeit'};
     while (headers.length < row.length) headers.push(protocolHeaders[headers.length] || '');
     window.__LUDWIG_HEADERS_BY_TAB[tab] = headers;
   }
@@ -6696,7 +6710,7 @@ const PROTOCOL_HEADER_DEFAULTS_ = [
   'Therapie','Therapie Notizen','Energie','Losgelassenheit','Durchl\u00e4ssigkeit','Verlauf','Verfassung','Kooperation','Geschirr/Kutsche',
   'Geschirr/Kutsche Sonstige','Aufgegessen','Schutz & Decken','Schutz Kommentar','Eingedeckt','Deckentyp','Decke Gramm','Decke Kommentar',
   'R\u00fcckenempfindlichkeit','R\u00fcckenbeweglichkeit','Abgeduscht?','Geschwitzt?','Gebiss zur Trense','Kandarenart','Kandarengebiss',
-  'Unterleggebiss','Geschwitzt St\u00e4rke','Deckenlagen (JSON)'
+  'Unterleggebiss','Geschwitzt St\u00e4rke','Deckenlagen (JSON)','Tageszeit'
 ];
 function protocolHeadersForUpdate_(headers) {
   const result = Array.isArray(headers) ? headers.slice() : [];
