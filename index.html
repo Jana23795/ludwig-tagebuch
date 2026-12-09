@@ -1262,6 +1262,7 @@ nav button.supabase-hidden { display:none !important; }
 <label><input type="checkbox" value="Trense" onchange="updateBridleDetails()"/><span>🔗 Trense</span></label>
 <label><input type="checkbox" value="Kandare" onchange="updateBridleDetails()"/><span>⚙️ Kandare</span></label>
 <label><input type="checkbox" value="Bosal"/><span>🪢 Bosal</span></label>
+<label><input type="checkbox" value="Hackamore"/><span>🐴 Hackamore</span></label>
 <label><input type="checkbox" value="Kappzaum"/><span>🎯 Kappzaum</span></label>
 <label><input type="checkbox" value="Halsring"/><span>⭕ Halsring</span></label>
 <label><input type="checkbox" value="Glücksrad"/><span>🎡 Glücksrad</span></label>
@@ -1353,6 +1354,10 @@ nav button.supabase-hidden { display:none !important; }
 <label><input type="checkbox" value="Stimmgabel-Therapie"/><span>🎵 Stimmgabel-Therapie</span></label>
 <label><input type="checkbox" value="DILBA Therapie"/><span>🌀 DILBA Therapie</span></label>
 
+<div style="font-size:0.72rem;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:0.06em;margin:10px 0 4px 0;width:100%">💉 Medizinische Anwendungen</div>
+<label><input type="checkbox" value="Blutegeltherapie"/><span>🪱 Blutegeltherapie</span></label>
+<label><input type="checkbox" value="Injektion (homöopathisches Präparat)"/><span>💉 Injektion (homöopathisches Präparat)</span></label>
+
 <div style="font-size:0.72rem;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:0.06em;margin:10px 0 4px 0;width:100%">⚡ Geräte</div>
 <label><input type="checkbox" value="TENS-Gerät"/><span>⚡ TENS-Gerät</span></label>
 <label><input type="checkbox" value="LED-Therapie"/><span>💡 LED-Therapie</span></label>
@@ -1367,12 +1372,15 @@ nav button.supabase-hidden { display:none !important; }
 <label><input type="checkbox" value="Infrarot/Keramik Fliegenhaube"/><span>🟦 Infrarot/Keramik Fliegenhaube</span></label>
 <label><input type="checkbox" value="Infrarot/Keramik Schabracke"/><span>🟦 Infrarot/Keramik Schabracke</span></label>
 <label><input type="checkbox" value="Infrarot/Keramik Genickschoner"/><span>🟦 Infrarot/Keramik Genickschoner</span></label>
-<label><input type="checkbox" value="Kältedecke"/><span>❄️ Kältedecke</span></label>
+<label><input type="checkbox" value="Kühldecke"/><span>❄️ Kühldecke</span></label>
 <label><input type="checkbox" value="Heizdecke"/><span>🔥 Heizdecke</span></label>
 <label><input type="checkbox" value="Kühlgamasche"/><span>🧊 Kühlgamasche</span></label>
 
-<div style="font-size:0.72rem;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:0.06em;margin:10px 0 4px 0;width:100%">🟡 Faszien/Muskeltraining</div>
+<div style="font-size:0.72rem;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:0.06em;margin:10px 0 4px 0;width:100%">🧠 Tiefensensibilität</div>
 <label><input type="checkbox" value="Balancepads"/><span>🟡 Balancepads</span></label>
+<label><input type="checkbox" value="Gewichtsdecke"/><span>🧥 Gewichtsdecke</span></label>
+
+<div style="font-size:0.72rem;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:0.06em;margin:10px 0 4px 0;width:100%">🟡 Faszien/Muskeltraining</div>
 <label><input type="checkbox" value="Faszienrad"/><span>⚙️ Faszienrad</span></label>
 <label><input type="checkbox" value="Tensegrales Training"/><span>🧩 Tensegrales Training</span></label>
 
@@ -1381,6 +1389,7 @@ nav button.supabase-hidden { display:none !important; }
 <label><input type="checkbox" value="Akupressur"/><span>👆 Akupressur</span></label>
 <label><input type="checkbox" value="Ohrakupunktur"/><span>👂 Ohrakupunktur</span></label>
 <label><input type="checkbox" value="Energetisches Putzen"/><span>✨ Energetisches Putzen</span></label>
+<label><input type="checkbox" value="Moxibustion"/><span>🔥 Moxibustion</span></label>
 
 <div style="font-size:0.72rem;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:0.06em;margin:10px 0 4px 0;width:100%">🌀 Angewandte Techniken</div>
 <label><input type="checkbox" value="Masterson"/><span>🤲 Masterson</span></label>
@@ -2001,7 +2010,7 @@ nav button.supabase-hidden { display:none !important; }
 // Nach dem Einrichten des Scripts hier die URL eintragen:
 // ═══════════════════════════════════════════════════════
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz2OLm85kyZOYRsiSpHAZJP8OkpjhUFxx-HE44jjJYtupFo13cibhdbgB5qKg-M-l8LEg/exec';
-const APP_BUILD = 'ludwig-profile-reminders-v8';
+const APP_BUILD = 'ludwig-profile-reminders-v9';
 const SHEET_ID   = '1cd4FTxAs161478ACAbbx9Bc6Vhy3v-A2e96b_kzPtZE';
 window.__LUDWIG_SUPABASE_ENABLED__ = true;
 
