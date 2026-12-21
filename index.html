@@ -103,6 +103,14 @@
   .yn-group label.checked-yes { background: var(--green); border-color: var(--green); color: white; }
   .yn-group label.checked-no { background: var(--red); border-color: var(--red); color: white; }
 
+  .inhalation-details { margin-top: 10px; padding: 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--sand); }
+  .inhalation-fieldset { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
+  .inhalation-fieldset:last-of-type { margin-bottom: 0; }
+  .inhalation-fieldset legend { margin-bottom: 7px; color: var(--brown); font-size: .84rem; font-weight: 700; }
+  .inhalation-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 7px; }
+  .inhalation-options label { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--white); cursor: pointer; font-size: .85rem; }
+  .inhalation-options input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--accent); }
+  .inhalation-other-label { display: block; margin: 10px 0 5px; color: var(--brown); font-size: .84rem; font-weight: 700; }
   .sweat-details { margin-top: 10px; padding: 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--sand); }
   .sweat-details-label { margin-bottom: 8px; color: var(--brown); font-size: 0.82rem; font-weight: 700; }
   .sweat-intensity-choice { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1443,6 +1451,29 @@ nav button.supabase-hidden { display:none !important; }
 <label onclick="ynSelect('t-inhaliert','yes')"><input name="inhaliert" type="radio" value="Ja"/> ✅ Ja</label>
 <label onclick="ynSelect('t-inhaliert','no')"><input name="inhaliert" type="radio" value="Nein"/> ❌ Nein</label>
 </div>
+<div class="inhalation-details" id="t-inhalation-details" style="display:none">
+  <fieldset class="inhalation-fieldset">
+    <legend>Wann wurde inhaliert? (eins oder beides)</legend>
+    <div class="inhalation-options" id="t-inhalation-timing">
+      <label><input type="checkbox" value="Vor der Arbeit"/>Vor der Arbeit</label>
+      <label><input type="checkbox" value="Nach der Arbeit"/>Nach der Arbeit</label>
+    </div>
+  </fieldset>
+  <fieldset class="inhalation-fieldset">
+    <legend>Medikamente (Mehrfachauswahl)</legend>
+    <div class="inhalation-options" id="t-inhalation-meds">
+      <label><input type="checkbox" value="NaCl 0,9%"/>NaCl 0,9%</label>
+      <label><input type="checkbox" value="Sole"/>Sole</label>
+      <label><input type="checkbox" value="Cortison"/>Cortison</label>
+      <label><input type="checkbox" value="Bitop Equi isoton"/>Bitop Equi isoton</label>
+      <label><input type="checkbox" value="Bitop Equi hyperton"/>Bitop Equi hyperton</label>
+      <label><input type="checkbox" value="Mucosolvan"/>Mucosolvan</label>
+      <label><input type="checkbox" value="DNCG"/>DNCG</label>
+    </div>
+  </fieldset>
+  <label class="inhalation-other-label" for="t-inhalation-other">Freitext / weiteres Medikament</label>
+  <input id="t-inhalation-other" type="text" maxlength="500" placeholder="Weitere Medikamente oder Hinweis"/>
+</div>
 <label class="field-label">Verletzung?</label>
 <div class="yn-group" id="t-verletzung">
 <label onclick="ynSelect('t-verletzung','yes')"><input name="verletzung" type="radio" value="Ja"/> ⚠️ Ja</label>
@@ -2021,7 +2052,7 @@ nav button.supabase-hidden { display:none !important; }
 // Nach dem Einrichten des Scripts hier die URL eintragen:
 // ═══════════════════════════════════════════════════════
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz2OLm85kyZOYRsiSpHAZJP8OkpjhUFxx-HE44jjJYtupFo13cibhdbgB5qKg-M-l8LEg/exec';
-const APP_BUILD = 'ludwig-profile-reminders-v13';
+const APP_BUILD = 'ludwig-profile-reminders-v14';
 const LUDWIG_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zqB32IAFJKhXv_O0h-Bgow_cRASs_YF'; // Nur Publishable-/anon-Key verwenden, niemals Secret/Service-Role.
 const SHEET_ID   = '1cd4FTxAs161478ACAbbx9Bc6Vhy3v-A2e96b_kzPtZE';
 window.__LUDWIG_SUPABASE_ENABLED__ = true;
@@ -2979,6 +3010,10 @@ function ynSelect(groupId, type) {
   labels.forEach(l => l.classList.remove('checked-yes', 'checked-no'));
   if (type === 'yes') labels[0].classList.add('checked-yes');
   else labels[1].classList.add('checked-no');
+  if (groupId === 't-inhaliert') {
+    const details = document.getElementById('t-inhalation-details');
+    if (details) details.style.display = (type === 'yes') ? 'block' : 'none';
+  }
   // Eingedeckt-Details ein-/ausblenden
   if (groupId === 't-eingedeckt') {
     const details = document.getElementById('t-eingedeckt-details');
@@ -3017,6 +3052,59 @@ function getChecked(groupId) {
 function getRadio(name) {
   const el = document.querySelector(`input[name="${name}"]:checked`);
   return el ? el.value : '';
+}
+
+function parseInhalationValue_(value) {
+  const raw = String(value ?? '').trim();
+  if (!raw || raw === 'Ja' || raw === 'Nein') return { answer:raw, times:[], medications:[], other:'' };
+  const match = raw.match(/^Ja \| Zeitpunkt: ([\s\S]*?) \| Medikamente: ([\s\S]*?) \| Freitext: ([\s\S]*)$/);
+  if (!match) return { answer:raw, times:[], medications:[], other:'' };
+  const splitList = text => String(text || '').split(';').map(item => item.trim()).filter(Boolean);
+  return { answer:'Ja', times:splitList(match[1]), medications:splitList(match[2]), other:match[3] };
+}
+
+function serializeInhalationValue_(answer, times=[], medications=[], other='') {
+  if (answer !== 'Ja') return answer || '';
+  const cleanTimes = times.map(value => String(value).trim()).filter(Boolean);
+  const cleanMedications = medications.map(value => String(value).trim()).filter(Boolean);
+  const cleanOther = String(other || '').trim();
+  if (!cleanTimes.length && !cleanMedications.length && !cleanOther) return 'Ja';
+  return `Ja | Zeitpunkt: ${cleanTimes.join('; ')} | Medikamente: ${cleanMedications.join('; ')} | Freitext: ${cleanOther}`;
+}
+
+function getInhalationValue_() {
+  const answer = getRadio('inhaliert');
+  if (answer !== 'Ja') return answer;
+  const times = [...document.querySelectorAll('#t-inhalation-timing input[type="checkbox"]:checked')].map(input => input.value);
+  const medications = [...document.querySelectorAll('#t-inhalation-meds input[type="checkbox"]:checked')].map(input => input.value);
+  return serializeInhalationValue_(answer, times, medications, document.getElementById('t-inhalation-other')?.value || '');
+}
+
+function formatInhalationValue_(value) {
+  const parsed = parseInhalationValue_(value);
+  if (parsed.answer !== 'Ja') return coverEscape_(parsed.answer);
+  const details = [];
+  if (parsed.times.length) details.push(`Zeitpunkt: ${parsed.times.join(', ')}`);
+  if (parsed.medications.length) details.push(`Medikamente: ${parsed.medications.join(', ')}`);
+  if (parsed.other) details.push(`Freitext: ${coverEscape_(parsed.other)}`);
+  return details.length ? `Ja · ${details.join(' · ')}` : 'Ja';
+}
+
+function setTrainingInhalationFromValue_(value) {
+  const parsed = parseInhalationValue_(value);
+  const answer = parsed.answer === 'Ja' || parsed.answer === 'Nein' ? parsed.answer : '';
+  setTrainingRadio_('inhaliert', answer);
+  const details = document.getElementById('t-inhalation-details');
+  if (answer) ynSelect('t-inhaliert', answer === 'Ja' ? 'yes' : 'no');
+  else if (details) details.style.display = 'none';
+  if (answer !== 'Ja') return;
+  const setChecked = (selector, values) => {
+    document.querySelectorAll(selector + ' input[type="checkbox"]').forEach(input => { input.checked = values.includes(input.value); });
+  };
+  setChecked('#t-inhalation-timing', parsed.times);
+  setChecked('#t-inhalation-meds', parsed.medications);
+  const other = document.getElementById('t-inhalation-other');
+  if (other) other.value = parsed.other;
 }
 
 // Einzel-Auswahl innerhalb einer check-group (wie Radio, aber als Chip)
@@ -3117,7 +3205,10 @@ function clearForm() {
   });
   const eingedecktDetails = document.getElementById('t-eingedeckt-details');
   if (eingedecktDetails) eingedecktDetails.style.display = 'none';
-  ['t-wer','t-temp','t-dauer','t-zaeum-sonstige','t-sattel-sonstige','t-geschirr-sonstige','t-schutz-kommentar','t-futter-abweich','t-verletzung-welche','t-decke-gramm','t-decke-kommentar','t-kommentar'].forEach(id => {
+  document.querySelectorAll('#t-inhalation-timing input,#t-inhalation-meds input').forEach(input => { input.checked = false; });
+  const inhalationDetails = document.getElementById('t-inhalation-details');
+  if (inhalationDetails) inhalationDetails.style.display = 'none';
+  ['t-wer','t-temp','t-dauer','t-zaeum-sonstige','t-sattel-sonstige','t-geschirr-sonstige','t-schutz-kommentar','t-futter-abweich','t-verletzung-welche','t-decke-gramm','t-decke-kommentar','t-kommentar','t-inhalation-other'].forEach(id => {
     const el = $(id); if (el) el.value = '';
   });
   if (typeof resetProtocolCoverLayers_ === 'function') resetProtocolCoverLayers_();
@@ -3166,7 +3257,7 @@ async function saveTraining() {
     $('t-futter-abweich').value,      // Futter Abweichung
     getRadio('verdauung'),            // Verdauung
     getRadio('atmung'),               // Atmung
-    getRadio('inhaliert'),            // Inhaliert
+    getInhalationValue_(),            // Inhaliert
     getRadio('verletzung'),           // Verletzung
     $('t-verletzung-welche').value,   // Verletzung welche
     $('t-kommentar').value,           // Kommentar
@@ -3306,7 +3397,7 @@ const ARCHIVE_RANGE_COLUMNS_ = {
 };
 const ARCHIVE_TOGGLE_PANEL_IDS_ = [
   'bridle-details','trense-details','kandare-details','klassische-kandare-details',
-  't-eingedeckt-details','t-geschwitzt-details'
+  't-eingedeckt-details','t-geschwitzt-details','t-inhalation-details'
 ];
 function captureTrainingFormSnapshot_() {
   const root = $('page-training');
@@ -3459,9 +3550,10 @@ function populateTrainingFormFromProtocolRow_(row) {
   Object.entries(checkboxFields).forEach(([groupId,index]) => setTrainingCheckboxGroup_(groupId,row[index]));
   const radioFields = {
     stimmung:3, wetter:4, futterplan:12, verdauung:14, atmung:15,
-    inhaliert:16, verletzung:17, aufgegessen:30, eingedeckt:33, geschwitzt:40, tageszeit:47
+    verletzung:17, aufgegessen:30, eingedeckt:33, geschwitzt:40, tageszeit:47
   };
   Object.entries(radioFields).forEach(([name,index]) => setTrainingRadio_(name,row[index]));
+  setTrainingInhalationFromValue_(row[16]);
   if (typeof setProtocolCoverSnapshotFromRow_ === 'function') setProtocolCoverSnapshotFromRow_(row[46]);
   [['t-verletzung','verletzung'],['t-eingedeckt','eingedeckt'],['t-geschwitzt','geschwitzt']].forEach(([groupId,name]) => {
     const selected = document.querySelector(`#${groupId} input[name="${name}"]:checked`);
@@ -3655,7 +3747,7 @@ function renderVerlaufList() {
         ${e.eingedeckt === 'Ja' && e.decke_lagen ? detailRow('Inventar-Lagen (innen → außen)', protocolCoverSummary_(e.decke_lagen)) : ''}
         ${detailRow('Futter gemäß Plan', e.futter_plan + (e.futter_abw ? ' – Abw.: ' + e.futter_abw : ''))}
         ${detailRow('Aufgegessen', e.aufgegessen || '')}
-        ${e.inhaliert ? detailRow('Inhaliert', e.inhaliert) : ''}
+        ${e.inhaliert ? detailRow('Inhaliert', formatInhalationValue_(e.inhaliert)) : ''}
         ${e.therapie ? detailRow('Therapie', e.therapie + (e.therapie_notiz ? ' · ' + e.therapie_notiz : '')) : ''}
         ${e.geschwitzt ? detailRow('Geschwitzt', e.geschwitzt + (e.geschwitzt_stufe ? ' · ' + e.geschwitzt_stufe : '')) : ''}
         ${e.abgeduscht ? detailRow('Abgeduscht / Gewaschen', e.abgeduscht) : ''}
