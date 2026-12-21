@@ -2021,7 +2021,7 @@ nav button.supabase-hidden { display:none !important; }
 // Nach dem Einrichten des Scripts hier die URL eintragen:
 // ═══════════════════════════════════════════════════════
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz2OLm85kyZOYRsiSpHAZJP8OkpjhUFxx-HE44jjJYtupFo13cibhdbgB5qKg-M-l8LEg/exec';
-const APP_BUILD = 'ludwig-profile-reminders-v12';
+const APP_BUILD = 'ludwig-profile-reminders-v13';
 const LUDWIG_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zqB32IAFJKhXv_O0h-Bgow_cRASs_YF'; // Nur Publishable-/anon-Key verwenden, niemals Secret/Service-Role.
 const SHEET_ID   = '1cd4FTxAs161478ACAbbx9Bc6Vhy3v-A2e96b_kzPtZE';
 window.__LUDWIG_SUPABASE_ENABLED__ = true;
@@ -3274,7 +3274,7 @@ async function renderVerlauf() {
     });
 
     cachedEntries = data.slice().sort((a, b) =>
-      String(b.datum || '').localeCompare(String(a.datum || '')) || String(b.ts || '').localeCompare(String(a.ts || ''))
+      ludwigCompareDateValues_(a.datum, b.datum, 'desc') || String(b.ts || '').localeCompare(String(a.ts || ''))
     );
     renderVerlaufList();
     showPrevBanner(data);
@@ -3718,7 +3718,7 @@ function showPrevBanner(data) {
     clearPrevBanner();
     return;
   }
-  const last = data.slice().sort((a,b)=>String(b.datum||'').localeCompare(String(a.datum||'')) || String(b.ts||'').localeCompare(String(a.ts||'')))[0];
+  const last = data.slice().sort((a,b)=>ludwigCompareDateValues_(a.datum,b.datum,'desc') || String(b.ts||'').localeCompare(String(a.ts||'')))[0];
   const banner = document.getElementById('prev-banner');
   const summary = document.getElementById('prev-summary');
   if (!banner || !summary) return;
@@ -4051,13 +4051,14 @@ async function renderGesundheit() {
     const hasHeader = !(typeof a1 === 'number' || /^\d+$/.test(String(a1 ?? '').trim()));
     const startIdx = hasHeader ? 1 : 0;
 
-    const data = rows.slice(startIdx).reverse();
+    const data = rows.slice(startIdx).map((row, offset) => ({ row, sheetRowIndex:startIdx + offset + 1 }))
+      .sort((a, b) => ludwigCompareDateValues_(a.row[1 + gesundheitRowOffset(a.row)], b.row[1 + gesundheitRowOffset(b.row)], 'desc') || b.sheetRowIndex - a.sheetRowIndex);
     if (data.length === 0) {
       list.innerHTML = '<div class="empty-state"><div class="emoji">🏥</div><p>Noch keine Einträge.</p></div>';
       return;
     }
 
-    list.innerHTML = data.map((r, idx) => {
+    list.innerHTML = data.map(({ row:r, sheetRowIndex }, idx) => {
           // compute actual sheet row index: idx in data starts after startIdx and includes reverse
 
       // Unterstützt beide Schemas:
@@ -4065,8 +4066,6 @@ async function renderGesundheit() {
       // NEU (wenn wir später EntryId hinzufügen): [EntryId, ts, datum, art, person, befund, behandlung, naechster, kosten, notizen]
       const off = gesundheitRowOffset(r);
 
-          const originalIdx = startIdx + (data.length - 1 - idx);
-          const sheetRowIndex = originalIdx + 1;
 
       const datum = r[1 + off];
       const art = r[2 + off];
@@ -5015,13 +5014,57 @@ function normalizeDateKey(v) {
   return '';
 }
 
-function extractDateKey_(v) {
-  // Returns stable YYYY-MM-DD from: YYYY-MM-DD, ISO timestamps (…Z), or any string containing a date.
-  if (v == null) return '';
-  const s = String(v).trim();
-  if (!s) return '';
-  const m = s.match(/(\d{4})-(\d{2})-(\d{2})/);
-  return m ? `${m[1]}-${m[2]}-${m[3]}` : '';
+function ludwigDateSortKey_(value) {
+  if (value == null || value === '') return '';
+  const pad = number => String(number).padStart(2, '0');
+  const buildKey = (year, month, day) => {
+    year = Number(year); month = Number(month); day = Number(day);
+    if (year < 100) year += year < 50 ? 2000 : 1900;
+    const check = new Date(Date.UTC(year, month - 1, day));
+    if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return '';
+    return `${year}-${pad(month)}-${pad(day)}`;
+  };
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    if (value > 1e12) {
+      const date = new Date(value);
+      if (!Number.isNaN(date.getTime())) return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    } else if (value > 1e9 && value < 1e12) {
+      const date = new Date(value * 1000);
+      if (!Number.isNaN(date.getTime())) return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    } else if (value >= 1000 && value <= 100000) {
+      const date = new Date(Date.UTC(1899, 11, 30) + Math.floor(value) * 86400000);
+      return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+    }
+  }
+  const text = String(value).trim();
+  if (!text) return '';
+  let match = text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if (match) return buildKey(match[1], match[2], match[3]);
+  match = text.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})(?:\b|$)/);
+  if (match) return buildKey(match[3], match[2], match[1]);
+  match = text.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (match) return buildKey(match[1], match[2], match[3]);
+  const parsed = Date.parse(text);
+  if (Number.isNaN(parsed)) return '';
+  const date = new Date(parsed);
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function ludwigCompareDateValues_(left, right, direction = 'desc') {
+  const leftKey = ludwigDateSortKey_(left);
+  const rightKey = ludwigDateSortKey_(right);
+  if (!leftKey && !rightKey) return 0;
+  if (!leftKey) return 1;
+  if (!rightKey) return -1;
+  const order = leftKey.localeCompare(rightKey);
+  return direction === 'asc' ? order : -order;
+}
+
+function extractDateKey_(value) {
+  return ludwigDateSortKey_(value);
 }
 
 
@@ -5318,11 +5361,7 @@ function patTodayKey() {
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 }
 function patDateKey(v) {
-  if (v == null) return '';
-  const s = String(v).trim();
-  const m = s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
-  if (m) return `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
-  return s;
+  return ludwigDateSortKey_(v) || String(v ?? '').trim();
 }
 function patFormatDate(v) {
   const k = patDateKey(v);
@@ -5441,7 +5480,7 @@ function patReadRows(rows) {
     _rowIndex: i + start + 1, ts:r[0]||'', datum:r[1]||'', temp:r[2]||'', puls:r[3]||'', atmung:r[4]||'', schleimhaut:r[5]||'', krz:r[6]||'',
     darmLo:r[7]||'', darmRo:r[8]||'', darmLu:r[9]||'', darmRu:r[10]||'', haut:r[11]||'', muskulatur:r[12]||'', verhalten:r[13]||'', augen:r[14]||'',
     beinVl:r[15]||'', beinVr:r[16]||'', beinHl:r[17]||'', beinHr:r[18]||'', gewicht:r[19]||'', bcs:r[20]||'', status:r[21]||'', notiz:r[22]||''
-  })).sort((a,b)=>patDateKey(b.datum).localeCompare(patDateKey(a.datum)));
+  })).sort((a,b)=>ludwigCompareDateValues_(a.datum,b.datum,'desc') || b._rowIndex-a._rowIndex);
 }
 function patEntryLevel(e) {
   const vals=[];
@@ -5601,7 +5640,7 @@ function dashboardParseProtokolls(rows) {
       const dauer = parseFloat(r[7]) || 0;
       const sliderValue = index => dauer > 0 ? (parseFloat(r[index]) || null) : null;
       return {
-        datum: r[1] || '',
+        datum: extractDateKey_(r[1]) || r[1] || '',
         wer: r[2] || '',
         stimmung: r[3] || '',
         wetter: r[4] || '',
@@ -5654,10 +5693,10 @@ function dashboardIsTrainingDay(e) {
 function dashboardUniqueTrainingDays(entries) {
   const byDate = new Map();
   entries.filter(dashboardIsTrainingDay).forEach(entry => {
-    const date = String(entry.datum || '').slice(0,10);
+    const date = ludwigDateSortKey_(entry.datum) || String(entry.datum || '').slice(0,10);
     if (date && !byDate.has(date)) byDate.set(date, entry);
   });
-  return [...byDate.values()].sort((a,b) => b.datum.localeCompare(a.datum));
+  return [...byDate.values()].sort((a,b) => ludwigCompareDateValues_(a.datum, b.datum, 'desc'));
 }
 
 // ─── Wochenplan parsen ───────────────────────────────────────────────────────
@@ -5703,7 +5742,7 @@ function dashboardAtmungScore(s) {
 
 // ─── Render: Letztes Training ────────────────────────────────────────────────
 function dashboardRenderLastTraining(entries) {
-  const trainings = entries.filter(dashboardIsTrainingDay).sort((a, b) => b.datum.localeCompare(a.datum));
+  const trainings = entries.filter(dashboardIsTrainingDay).sort((a, b) => ludwigCompareDateValues_(a.datum, b.datum, 'desc'));
   const box = $('dashboard-last-training-box');
   const badge = $('dashboard-last-days-badge');
 
@@ -5822,7 +5861,7 @@ function dashboardCountTypes(entries, key) {
   const counts = new Map();
   const seen = new Set();
   entries.forEach(entry => {
-    const date = String(entry.datum || '').slice(0,10);
+    const date = ludwigDateSortKey_(entry.datum) || String(entry.datum || '').slice(0,10);
     if (!date) return;
     dashboardTypeTokens(entry[key]).forEach(type => {
       const identity = `${date}\\u0000${type.toLowerCase()}`;
@@ -6273,7 +6312,7 @@ async function renderDashboard() {
     return;
   }
 
-  const entries = dashboardParseProtokolls(protokollRows).sort((a, b) => b.datum.localeCompare(a.datum));
+  const entries = dashboardParseProtokolls(protokollRows).sort((a, b) => ludwigCompareDateValues_(a.datum, b.datum, 'desc'));
   const wocheEntries = parseWoche(wocheRows);
 
   dashboardRenderLastTraining(entries);
@@ -6436,7 +6475,7 @@ async function dashboardRender() {
       ]);
       if (horseAtStart !== currentHorse) return;
       dashboardEntriesCache[horseAtStart] = dashboardParseProtokolls(protokollRows)
-        .sort((a, b) => b.datum.localeCompare(a.datum));
+        .sort((a, b) => ludwigCompareDateValues_(a.datum, b.datum, 'desc'));
       dashboardWeekCache[horseAtStart] = dashboardParseWoche(wocheRows);
     }
     const entries = dashboardEntriesCache[horseAtStart];
@@ -6814,7 +6853,7 @@ function applySupabaseModuleVisibility() {
 async function activateSupabaseSession(client, authUser, announce=true) {
   const { data: profile, error: profileError } = await client
     .from('profiles')
-    .select('id,username,display_name,is_admin,active')
+    .select('id,auth_user_id,username,display_name,is_admin,active')
     .eq('auth_user_id', authUser.id)
     .single();
   if (profileError) throw profileError;
@@ -7801,7 +7840,7 @@ async function loadRueckenkarte() {
       .order('entry_date',{ascending:false}).order('created_at',{ascending:false}).range(0,9999);
     if (error) throw error;
     if (token !== rkLoadToken || horseAtStart !== currentHorse) return;
-    rkSessions = (data || []).map(entry => ({...entry, data:entry.data || {}}));
+    rkSessions = (data || []).map(entry => ({...entry, data:entry.data || {}})).sort((a,b)=>ludwigCompareDateValues_(a.entry_date,b.entry_date,'desc') || ludwigCompareDateValues_(a.created_at,b.created_at,'desc'));
     rkDraftMarks = [];
     rkSelectedId = null;
     const date = document.getElementById('rk-date'); if (date) date.value = rkToday();
@@ -8302,7 +8341,7 @@ function obsRenderCard(entry) {
   const issue = obsIssue(entry);
   const id = obsEscape(entry.id);
   const active = issue.status !== 'resolved';
-  const updates = Array.isArray(issue.updates) ? issue.updates.slice(-5).reverse() : [];
+  const updates = Array.isArray(issue.updates) ? issue.updates.slice().sort((a,b)=>ludwigCompareDateValues_(a?.date,b?.date,'asc')).slice(-5) : [];
   const timeline = updates.length ? `<div class="obs-timeline">${updates.map(update=>`<div class="obs-update"><span class="obs-update-date">${obsEscape(obsPrettyDate(update.date))}</span><strong>${obsEscape(OBS_PROGRESS_LABELS[update.progress] || 'Beobachtung')}</strong>${update.note ? `<div>${obsEscape(update.note)}</div>` : ''}</div>`).join('')}</div>` : '';
   const status = active ? `<span class="obs-badge">Aktiv · ${obsEscape(obsSince(issue.firstSeen))}</span>` : `<span class="obs-badge resolved">Erledigt ${obsEscape(obsPrettyDate(issue.resolvedOn))}</span>`;
   const severity = issue.severity && issue.severity !== 'unknown' ? `<span class="obs-badge severity">${obsEscape(OBS_SEVERITY_LABELS[issue.severity] || '')}</span>` : '';
@@ -8313,8 +8352,8 @@ function obsRenderCard(entry) {
 function obsRenderPage(entries) {
   const activeTarget = document.getElementById('obs-active-list');
   const resolvedTarget = document.getElementById('obs-resolved-list');
-  const active = entries.filter(entry => obsIssue(entry)?.status !== 'resolved').sort((a,b)=>(obsIssue(a).firstSeen||'').localeCompare(obsIssue(b).firstSeen||''));
-  const resolved = entries.filter(entry => obsIssue(entry)?.status === 'resolved').sort((a,b)=>(obsIssue(b).resolvedOn||'').localeCompare(obsIssue(a).resolvedOn||''));
+  const active = entries.filter(entry => obsIssue(entry)?.status !== 'resolved').sort((a,b)=>ludwigCompareDateValues_(obsIssue(a)?.firstSeen,obsIssue(b)?.firstSeen,'desc'));
+  const resolved = entries.filter(entry => obsIssue(entry)?.status === 'resolved').sort((a,b)=>ludwigCompareDateValues_(obsIssue(a)?.resolvedOn,obsIssue(b)?.resolvedOn,'desc'));
   if (activeTarget) activeTarget.innerHTML = active.length ? active.map(obsRenderCard).join('') : '<div class="obs-empty">Keine aktiven Auff\u00e4lligkeiten. Neue Beobachtungen kannst du \u00fcber „Neue Auff\u00e4lligkeit“ oder direkt im Protokoll erfassen.</div>';
   if (resolvedTarget) resolvedTarget.innerHTML = resolved.length ? resolved.map(obsRenderCard).join('') : '<div class="obs-empty">Noch keine erledigten Auff\u00e4lligkeiten.</div>';
   obsRenderAnalytics(entries);
@@ -8354,7 +8393,7 @@ async function obsRenderDashboardIssues() {
   try {
     const entries = await obsFetchHorse(horse);
     if (horse !== currentHorse) return;
-    const active = entries.filter(entry=>obsIssue(entry)?.status !== 'resolved').sort((a,b)=>(obsIssue(a).firstSeen||'').localeCompare(obsIssue(b).firstSeen||''));
+    const active = entries.filter(entry=>obsIssue(entry)?.status !== 'resolved').sort((a,b)=>ludwigCompareDateValues_(obsIssue(a)?.firstSeen,obsIssue(b)?.firstSeen,'desc'));
     if (badge) badge.textContent = String(active.length);
     if (!active.length) { box.innerHTML = '<div class="dashboard-empty-state">Keine aktiven Auff\u00e4lligkeiten.</div>'; return; }
     const shown = active.slice(0,4);
@@ -8980,6 +9019,7 @@ function rememberBridlePreferencesFromRow(horseKey,row) {
 <script>
 (() => {
   const FEEDBACK_MODAL_ID = 'ludwig-feedback-modal';
+  const FEEDBACK_ATTACHMENT_BUCKET = 'ludwig-feedback-private';
   const FEEDBACK_STATUS_LABELS = { open: 'Offen', in_progress: 'In Bearbeitung', done: 'Erledigt' };
   const FEEDBACK_CATEGORY_LABELS = { idea: 'Änderungsidee', bug: 'Fehler melden', other: 'Sonstiges' };
 
@@ -9011,6 +9051,10 @@ function rememberBridlePreferencesFromRow(horseKey,row) {
       .lf-field{display:block;margin:12px 0 6px;font-weight:650;font-size:.9rem}
       .lf-dialog input,.lf-dialog select,.lf-dialog textarea{width:100%;font:inherit;padding:10px 11px;border:1px solid #cbb99c;border-radius:8px;background:#fff;color:#2f251c}
       .lf-dialog textarea{min-height:120px;resize:vertical;line-height:1.45}
+      .lf-dialog input[type=file]{padding:8px}
+      .lf-file-note{margin:5px 0 0;color:#6b5b4b;font-size:.78rem}
+      .lf-entry-image-link{display:block;width:fit-content;max-width:100%;margin:8px 0}
+      .lf-entry-image{display:block;max-width:100%;max-height:260px;object-fit:contain;border:1px solid #e0d4c2;border-radius:8px;background:#f7f2e9}
       .lf-dialog button:focus-visible,.lf-dialog select:focus-visible,.lf-dialog textarea:focus-visible{outline:3px solid #c58c42;outline-offset:2px}
       .lf-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
       .lf-actions button{min-height:42px;border:0;border-radius:9px;padding:9px 14px;background:#8b653d;color:#fff;font:600 14px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
@@ -9051,6 +9095,9 @@ function rememberBridlePreferencesFromRow(horseKey,row) {
           </select>
           <label class="lf-field" for="ludwig-feedback-message">Deine Nachricht</label>
           <textarea id="ludwig-feedback-message" maxlength="5000" minlength="5" required placeholder="Beschreibe kurz deinen Vorschlag oder das Problem …"></textarea>
+          <label class="lf-field" for="ludwig-feedback-image">Bild anhängen (optional)</label>
+          <input id="ludwig-feedback-image" type="file" accept="image/jpeg,image/png,image/webp" />
+          <p class="lf-file-note">Ein Bild als JPG, PNG oder WebP; maximal 5 MB. Es wird privat gespeichert.</p>
           <p class="lf-status" id="ludwig-feedback-status" aria-live="polite"></p>
           <div class="lf-actions">
             <button type="button" class="secondary lf-cancel">Schließen</button>
@@ -9091,6 +9138,8 @@ function rememberBridlePreferencesFromRow(horseKey,row) {
     document.body.classList.add('feedback-open');
     const inbox = modal.querySelector('#ludwig-feedback-inbox');
     inbox.hidden = !profile.is_admin;
+    const imageInput = modal.querySelector('#ludwig-feedback-image');
+    if (imageInput) imageInput.value = '';
     modal.querySelector('#ludwig-feedback-message').focus();
     if (profile.is_admin) loadLudwigFeedbackInbox();
   }
@@ -9109,25 +9158,70 @@ function rememberBridlePreferencesFromRow(horseKey,row) {
     const horseId = window.__LUDWIG_HORSE_ID_BY_KEY?.get(currentHorse);
     const category = document.getElementById('ludwig-feedback-category').value;
     const message = document.getElementById('ludwig-feedback-message').value.trim();
+    const imageInput = document.getElementById('ludwig-feedback-image');
+    const file = imageInput?.files?.[0] || null;
     const submit = document.getElementById('ludwig-feedback-submit');
     if (!client || !profile || !horseId) {
-      feedbackSetStatus('Bitte melde dich erneut an und wähle ein freigeschaltetes Pferd.', true);
+      feedbackSetStatus('Bitte melde dich erneut an und w\u00e4hle ein freigeschaltetes Pferd.', true);
       return;
     }
     if (message.length < 5 || message.length > 5000) {
       feedbackSetStatus('Bitte gib eine Nachricht mit 5 bis 5000 Zeichen ein.', true);
       return;
     }
+    if (file && !['image/jpeg','image/png','image/webp'].includes(file.type)) {
+      feedbackSetStatus('Bitte ein JPG-, PNG- oder WebP-Bild ausw\u00e4hlen.', true);
+      return;
+    }
+    if (file && file.size > 5 * 1024 * 1024) {
+      feedbackSetStatus('Das Bild darf maximal 5 MB gro\u00df sein.', true);
+      return;
+    }
+    if (file && !profile.auth_user_id) {
+      feedbackSetStatus('Dein Profil konnte f\u00fcr den privaten Upload nicht zugeordnet werden.', true);
+      return;
+    }
     submit.disabled = true;
-    feedbackSetStatus('Wird gesendet …');
+    feedbackSetStatus('Wird gesendet ...');
+    let feedbackSaved = false;
+    let uploadedPath = '';
+    let imageUploaded = false;
     try {
-      const { error } = await client.from('app_feedback').insert({ horse_id: horseId, category, message });
-      if (error) throw error;
+      const { data: feedbackRow, error: feedbackError } = await client.from('app_feedback')
+        .insert({ horse_id:horseId, category, message }).select('id').single();
+      if (feedbackError) throw feedbackError;
+      feedbackSaved = true;
+
+      if (file) {
+        const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+        uploadedPath = `feedback/${profile.auth_user_id}/${feedbackRow.id}/${crypto.randomUUID()}.${extension}`;
+        const { error: uploadError } = await client.storage.from(FEEDBACK_ATTACHMENT_BUCKET).upload(uploadedPath, file, {
+          upsert:false, contentType:file.type, cacheControl:'3600'
+        });
+        if (uploadError) throw uploadError;
+        imageUploaded = true;
+        const { error: attachmentError } = await client.from('app_feedback_attachments').insert({
+          feedback_id:feedbackRow.id, uploaded_by:profile.auth_user_id, storage_path:uploadedPath, mime_type:file.type
+        });
+        if (attachmentError) throw attachmentError;
+      }
+
       document.getElementById('ludwig-feedback-message').value = '';
-      feedbackSetStatus('Danke! Dein Feedback wurde gespeichert.');
+      if (imageInput) imageInput.value = '';
+      feedbackSetStatus(file ? 'Danke! Feedback und Bild wurden privat gespeichert.' : 'Danke! Dein Feedback wurde gespeichert.');
       if (profile.is_admin) await loadLudwigFeedbackInbox();
     } catch (error) {
-      feedbackSetStatus(error?.message || 'Feedback konnte nicht gesendet werden. Bitte später erneut versuchen.', true);
+      if (imageUploaded && uploadedPath) {
+        try { await client.storage.from(FEEDBACK_ATTACHMENT_BUCKET).remove([uploadedPath]); } catch (_) {}
+      }
+      if (feedbackSaved) {
+        document.getElementById('ludwig-feedback-message').value = '';
+        if (imageInput) imageInput.value = '';
+        feedbackSetStatus('Der Nachrichtentext wurde gespeichert, aber das Bild konnte nicht hinzugef\u00fcgt werden. Bitte nicht denselben Text erneut senden.', true);
+        if (profile.is_admin) await loadLudwigFeedbackInbox();
+      } else {
+        feedbackSetStatus(error?.message || 'Feedback konnte nicht gesendet werden. Bitte sp\u00e4ter erneut versuchen.', true);
+      }
     } finally {
       submit.disabled = false;
     }
@@ -9147,6 +9241,15 @@ function rememberBridlePreferencesFromRow(horseKey,row) {
         .order('created_at', { ascending: false }).limit(100);
       if (error) throw error;
       const rows = entries || [];
+      const { data: attachments, error: attachmentsError } = rows.length
+        ? await client.from('app_feedback_attachments').select('feedback_id,storage_path').in('feedback_id', rows.map(row => row.id))
+        : { data:[], error:null };
+      if (attachmentsError) throw attachmentsError;
+      const imageUrls = new Map();
+      for (const attachment of attachments || []) {
+        const { data: signed, error: signedError } = await client.storage.from(FEEDBACK_ATTACHMENT_BUCKET).createSignedUrl(attachment.storage_path, 3600);
+        if (!signedError && signed?.signedUrl) imageUrls.set(attachment.feedback_id, signed.signedUrl);
+      }
       const userIds = [...new Set(rows.map(row => row.submitted_by).filter(Boolean))];
       const { data: profiles, error: profilesError } = userIds.length
         ? await client.from('profiles').select('auth_user_id,display_name').in('auth_user_id', userIds)
@@ -9166,11 +9269,14 @@ function rememberBridlePreferencesFromRow(horseKey,row) {
         const recordStatus = FEEDBACK_STATUS_LABELS[row.status] ? row.status : 'open';
         const dateText = row.created_at ? new Intl.DateTimeFormat('de-DE', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(row.created_at)) : '';
         const message = feedbackEscape(row.message).replace(/\r?\n/g, '<br>');
+        const imageUrl = imageUrls.get(row.id);
+        const image = imageUrl ? `<a class="lf-entry-image-link" href="${feedbackEscape(imageUrl)}" target="_blank" rel="noopener noreferrer"><img class="lf-entry-image" src="${feedbackEscape(imageUrl)}" alt="Privater Feedback-Bildanhang" loading="lazy"></a>` : '';
         const options = Object.entries(FEEDBACK_STATUS_LABELS).map(([value, label]) => `<option value="${value}"${recordStatus === value ? ' selected' : ''}>${label}</option>`).join('');
         return `<article class="lf-entry">
           <div class="lf-entry-meta"><strong>${feedbackEscape(horseNames.get(row.horse_id) || 'Pferd')}</strong> · ${feedbackEscape(profileNames.get(row.submitted_by) || 'Unbekannt')} · ${feedbackEscape(dateText)}</div>
           <div class="lf-entry-category">${feedbackEscape(FEEDBACK_CATEGORY_LABELS[row.category] || 'Sonstiges')}</div>
           <p class="lf-entry-message">${message}</p>
+          ${image}
           <label class="lf-entry-status">Status<select data-feedback-status="${feedbackEscape(row.id)}">${options}</select></label>
         </article>`;
       }).join('');
