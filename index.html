@@ -2021,7 +2021,7 @@ nav button.supabase-hidden { display:none !important; }
 // Nach dem Einrichten des Scripts hier die URL eintragen:
 // ═══════════════════════════════════════════════════════
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz2OLm85kyZOYRsiSpHAZJP8OkpjhUFxx-HE44jjJYtupFo13cibhdbgB5qKg-M-l8LEg/exec';
-const APP_BUILD = 'ludwig-profile-reminders-v11';
+const APP_BUILD = 'ludwig-profile-reminders-v12';
 const LUDWIG_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zqB32IAFJKhXv_O0h-Bgow_cRASs_YF'; // Nur Publishable-/anon-Key verwenden, niemals Secret/Service-Role.
 const SHEET_ID   = '1cd4FTxAs161478ACAbbx9Bc6Vhy3v-A2e96b_kzPtZE';
 window.__LUDWIG_SUPABASE_ENABLED__ = true;
@@ -6825,10 +6825,22 @@ async function activateSupabaseSession(client, authUser, announce=true) {
     .select('horse_id,can_manage_owner_areas')
     .eq('profile_id', profile.id);
   if (memberError) throw memberError;
-  const horseIds = (memberships || []).map(row => row.horse_id);
+
+  let horses = [];
+  if (profile.is_admin) {
+    // Admins may see every horse; RLS grants this via public.is_admin().
+    const { data: allHorses, error: horseError } = await client.from('horses').select('id,slug');
+    if (horseError) throw horseError;
+    horses = allHorses || [];
+  } else {
+    const memberHorseIds = (memberships || []).map(row => row.horse_id);
+    if (!memberHorseIds.length) throw new Error('Für diesen Benutzer sind keine Pferde freigeschaltet.');
+    const { data: memberHorses, error: horseError } = await client.from('horses').select('id,slug').in('id', memberHorseIds);
+    if (horseError) throw horseError;
+    horses = memberHorses || [];
+  }
+  const horseIds = horses.map(horse => horse.id);
   if (!horseIds.length) throw new Error('Für diesen Benutzer sind keine Pferde freigeschaltet.');
-  const { data: horses, error: horseError } = await client.from('horses').select('id,slug').in('id', horseIds);
-  if (horseError) throw horseError;
 
   window.__LUDWIG_SUPABASE_CLIENT__ = client;
   window.__LUDWIG_PROFILE__ = profile;
